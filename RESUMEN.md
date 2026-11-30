@@ -245,3 +245,30 @@ python scripts/personaje.py --nombre "Vizcoché Ojosdeweber"
 ```
 
 Datos: `data/mercado.db` (24 MB) y crudos en `data/raw/` (67 MB). Todo regenerable.
+
+## 15. Ejecución en GitHub Actions (1-dic-2026)
+
+El proyecto ya no depende del PC: el repo `github.com/Vizcoche/wow-forever-mercado`
+(privado) tiene el workflow `.github/workflows/actualizar.yml`.
+
+| | |
+|---|---|
+| Disparo | cron `10 5 * * *` (06:10 Madrid) + ejecución manual |
+| Duración | ~2 min (colector, ingesta 67 MB, BiS, wiki, análisis, panel) |
+| Salida | artefacto `panel-mercado` (panel.html, 90 días) + resumen en la ejecución |
+| Prueba | run 46535155488 en verde; panel con escaneo 30-11 22:23 UTC y 141 filas |
+
+Por qué diario y no cada hora: el histórico horario vive en Everlook y se puede
+pedir por objeto (`?range=all`), así que el cron no archiva nada que se pierda.
+Un cron horario en Actions solo añadiría ejecuciones y commits sin datos nuevos.
+
+Lo que **no** entra en el repo: `data/` (base y crudos), `panel/` y
+`wiki/personajes/` — el `.gitignore` los excluye, y la ficha del personaje no se
+publica nunca.
+
+**Pendiente: publicación web.** GitHub Pages rechaza un repo privado con plan Free
+(HTTP 422 verificado). Dos salidas:
+
+1. Pasar el repo a público → Pages gratis y el panel accesible desde el móvil.
+2. Dejarlo privado y publicar solo `panel.html` en un segundo repo público, con un
+   token propio como secreto (5 minutos de configuración).
