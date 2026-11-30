@@ -266,9 +266,14 @@ Lo que **no** entra en el repo: `data/` (base y crudos), `panel/` y
 `wiki/personajes/` — el `.gitignore` los excluye, y la ficha del personaje no se
 publica nunca.
 
-**Pendiente: publicación web.** GitHub Pages rechaza un repo privado con plan Free
-(HTTP 422 verificado). Dos salidas:
+**Publicación web (hecha).** El repo pasó a público y el panel está en:
 
-1. Pasar el repo a público → Pages gratis y el panel accesible desde el móvil.
-2. Dejarlo privado y publicar solo `panel.html` en un segundo repo público, con un
-   token propio como secreto (5 minutos de configuración).
+```
+https://vizcoche.github.io/wow-forever-mercado/
+```
+
+Verificado: HTTP 200, 43 KB, 141 filas, escaneo 30-11 22:23 UTC. El workflow lo
+publica en cada ejecución (job `publicar`, `actions/deploy-pages`).
+GitHub Pages rechaza un repo privado con plan Free (HTTP 422), de ahí el cambio
+de visibilidad. No hay nada personal en el repo: `data/`, `panel/` y
+`wiki/personajes/` están en `.gitignore`.
