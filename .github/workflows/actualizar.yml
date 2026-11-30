@@ -9,6 +9,8 @@ on:
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
 
 concurrency:
   group: mercado
@@ -64,5 +66,21 @@ jobs:
           path: panel/panel.html
           retention-days: 90
 
-      # Publicación web pendiente de decidir: GitHub Pages no funciona en un repo
-      # privado con plan Free. Ver RESUMEN.md, sección 15.
+      - name: Preparar el sitio
+        run: |
+          mkdir -p sitio
+          cp panel/panel.html sitio/index.html
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: sitio
+
+  publicar:
+    needs: actualizar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
