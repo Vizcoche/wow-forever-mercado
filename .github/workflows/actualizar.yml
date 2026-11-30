@@ -1,0 +1,86 @@
+name: actualizar-mercado
+
+on:
+  schedule:
+    # 05:10 UTC = 06:10 en Madrid. Diario: el histórico vive en Everlook, así que
+    # no se pierde nada entre ejecuciones y el repo no se llena.
+    - cron: "10 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: mercado
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Precios de la casa (Everlook)
+        run: python scripts/colector.py --casa EU-B111-Alliance
+
+      - name: Datos del cliente (objetos, recetas, encantamientos)
+        run: python scripts/ingesta.py
+
+      - name: Listas BiS
+        run: python scripts/bis.py
+
+      - name: Wiki
+        run: python scripts/wiki_gen.py
+
+      - name: Análisis
+        run: python scripts/analisis.py
+
+      - name: Panel
+        run: python scripts/panel.py
+
+      - name: Resumen de la ejecución
+        run: |
+          echo "### Mercado actualizado" >> "$GITHUB_STEP_SUMMARY"
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json, time
+          d = json.load(open("data/analisis.json", encoding="utf-8"))
+          k = d["kpi"]
+          print(f"- Casa: **{d['casa']}**")
+          print(f"- Escaneo: {time.strftime('%d-%m-%Y %H:%M', time.localtime(d['escaneo']))}")
+          print(f"- Objetos: {k['objetos']:,} · subastas: {k['subastas']:,}")
+          cesta = [i for i in d["cesta"]["items"] if not i.get("sin_subasta")]
+          print(f"- Cesta {d['cesta']['titulo']}: {len(cesta)} con subasta")
+          print(f"- Movers ±15 %: {len(d['movers'])}")
+          PY
+
+      - name: Guardar el panel como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: panel-mercado
+          path: panel/panel.html
+          retention-days: 90
+
+      - name: Preparar el sitio
+        run: |
+          mkdir -p sitio
+          cp panel/panel.html sitio/index.html
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: sitio
+
+  publicar:
+    needs: actualizar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,16 @@
+# Base de datos y crudos: se regeneran con los scripts, no van al repo
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# Ficha del personaje: son datos de Blizzard y no se publican ni se archivan
+wiki/personajes/
+data/raw/personajes/
+
+# Panel generado: lo produce el workflow, no hace falta versionarlo
+panel/
+
+__pycache__/
+*.pyc
+.venv/

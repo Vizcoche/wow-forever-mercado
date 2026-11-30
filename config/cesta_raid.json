@@ -1,0 +1,22 @@
+{
+  "_nota": "Cesta de consumibles para raid. Se resuelve por nombre exacto contra la tabla objeto. Editable: lo que se añada aquí aparece en el panel y en el análisis.",
+  "hyjal-summit": {
+    "titulo": "Hyjal Summit — 9 dic",
+    "grupos": {
+      "Frascos": ["Flask of the Titans", "Flask of Supreme Power", "Flask of Distilled Wisdom",
+                  "Flask of Chromatic Resistance"],
+      "Elixires de daño": ["Elixir of the Mongoose", "Elixir of Giants", "Elixir of Brute Force",
+                           "Greater Arcane Elixir", "Elixir of the Sages", "Elixir of Shadow Power"],
+      "Elixires defensivos": ["Elixir of Superior Defense", "Mageblood Potion",
+                              "Elixir of Fortitude"],
+      "Pociones": ["Major Healing Potion", "Major Mana Potion", "Mighty Rage Potion",
+                   "Free Action Potion", "Limited Invulnerability Potion"],
+      "Resistencia al fuego": ["Greater Fire Protection Potion", "Fire Protection Potion",
+                               "Elixir of Firepower", "Elixir of Greater Firepower"],
+      "Sustento": ["Nightfin Soup", "Grilled Squid", "Runn Tum Tuber Surprise",
+                   "Dirge's Kickin' Chimaerok Chops", "Heavy Runecloth Bandage"],
+      "Aplicables": ["Brilliant Wizard Oil", "Brilliant Mana Oil",
+                     "Elemental Sharpening Stone", "Dense Sharpening Stone"]
+    }
+  }
+}
