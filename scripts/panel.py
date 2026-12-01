@@ -94,6 +94,15 @@ PLANTILLA = """<!doctype html>
 
 __CESTAS__
 
+<h2>Seguimiento de 30 días</h2>
+<p class="nota">Consumibles de las cestas, productos de las recetas más rentables y sus reactivos.
+La línea es el mínimo diario de los últimos 30 días; solo aparecen objetos con datos y liquidez.</p>
+<div class="box"><table>
+  <thead><tr><th>Objeto</th><th>Motivo</th><th>Serie (30 d)</th><th class="num">Ahora</th>
+  <th class="num">Hace 7 d</th><th class="num">Ventas/día</th></tr></thead>
+  <tbody>__WATCHLIST_FILAS__</tbody>
+</table></div>
+
 <h2>Márgenes por receta</h2>
 <p class="nota">Beneficio = precio mínimo del producto menos coste mínimo de reactivos: el escenario
 más favorable. La columna <b>oro/día</b> lo multiplica por las unidades que se venden al día, que es
@@ -169,6 +178,8 @@ def num(v):
     if v is None:
         return "—"
     if isinstance(v, float):
+        if abs(v) >= 100:
+            return f"{v:,.0f}".replace(",", ".")
         return f"{v:,.1f}".replace(",", ".")
     return f"{int(v):,}".replace(",", ".")
 
@@ -179,6 +190,27 @@ def barra(pct: float, maximo: float) -> str:
     signo = "+" if pct >= 0 else ""
     return (f'<span class="{clase}"><span class="bar" style="width:{ancho:.0f}px"></span> '
             f'{signo}{pct:.0f} %</span>')
+
+
+def spark(serie, ancho: int = 120, alto: int = 24) -> str:
+    """Mini gráfico SVG de los 30 días de mínimo diario."""
+    vals = [v for v in serie if v is not None]
+    if len(vals) < 2:
+        return '<span class="dim">—</span>'
+    lo, hi = min(vals), max(vals)
+    rango = (hi - lo) or 1
+    n = len(serie)
+    puntos = []
+    for i, v in enumerate(serie):
+        if v is None:
+            continue
+        x = i / max(n - 1, 1) * ancho
+        y = alto - (v - lo) / rango * (alto - 3) - 1.5
+        puntos.append(f"{x:.1f},{y:.1f}")
+    clase = "up" if vals[-1] >= vals[0] else "down"
+    return (f'<svg class="{clase}" width="{ancho}" height="{alto}" viewBox="0 0 {ancho} {alto}" '
+            f'aria-label="serie de 30 días"><polyline points="{" ".join(puntos)}" fill="none" '
+            f'stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>')
 
 
 def bloque_cesta(c: dict) -> str:
@@ -233,6 +265,16 @@ def main() -> None:
             f'<td class="num dim">{num(m.get("ventas_dia"))}</td>'
             f'<td class="num">{oro(m.get("oro_dia"))}</td></tr>')
 
+    watch = []
+    for w in d.get("watchlist", []):
+        watch.append(
+            f'<tr><td>{w["nombre"]}</td>'
+            f'<td class="dim">{w["motivo"]}</td>'
+            f'<td style="width:130px">{spark(w.get("serie") or [])}</td>'
+            f'<td class="num">{oro(w["ahora"])}</td>'
+            f'<td class="num dim">{oro(w["hace7"])}</td>'
+            f'<td class="num dim">{num(w.get("ventas_dia"))}</td></tr>')
+
     movers = []
     for m in d["movers"]:
         movers.append(
@@ -258,11 +300,13 @@ def main() -> None:
             .replace("__K_LIQ__", num(k.get("con_liquidez", 0)))
             .replace("__CESTAS__", "\n".join(bloque_cesta(c) for c in d["cestas"]))
             .replace("__PROF_OPCIONES__", opciones)
+            .replace("__WATCHLIST_FILAS__", "\n".join(watch))
             .replace("__MARGENES_FILAS__", "\n".join(margenes))
             .replace("__MOVERS_FILAS__", "\n".join(movers)))
     salida.write_text(html, encoding="utf-8")
     print(f"panel: {salida.relative_to(RAIZ)} ({len(html)/1024:.0f} KB) · "
-          f"{len(d['cestas'])} cestas, {len(margenes)} recetas, {len(movers)} movers")
+          f"{len(d['cestas'])} cestas, {len(watch)} seguimiento, "
+          f"{len(margenes)} recetas, {len(movers)} movers")
 
 
 if __name__ == "__main__":

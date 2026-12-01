@@ -15,7 +15,7 @@ cron (GitHub Actions, diario)
   ingesta.py    → objetos, recetas y encantamientos del cliente
   bis.py        → listas BiS de las 30 specs (wowtbc.gg)
   wiki_gen.py   → páginas markdown por spec
-  analisis.py   → márgenes con liquidez, cestas por raid, movimientos
+  analisis.py   → márgenes con liquidez, cestas por raid, seguimiento y movimientos
   panel.py      → panel HTML oscuro, un solo fichero
 ```
 

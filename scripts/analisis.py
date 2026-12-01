@@ -186,6 +186,70 @@ def movers(con: sqlite3.Connection, precios: dict, dias: dict, ventas: dict,
     return salida[:40]
 
 
+def serie_dias(dias: dict, iid: int, n: int = 30) -> list:
+    """Ultimos n dias de minimo diario, con None donde no hay escaneo."""
+    hist = dias.get(iid) or {}
+    if not hist:
+        return []
+    tope = max(hist)
+    return [hist.get(tope - n + 1 + i) for i in range(n)]
+
+
+def construir_watchlist(con: sqlite3.Connection, cestas_: list, margenes_: list,
+                        precios: dict, dias: dict, ventas: dict, tope: int = 140) -> list[dict]:
+    """Objetos a seguir: consumibles de las cestas, productos de las mejores recetas
+    y sus reactivos. Cada uno con su motivo, para que la lista sea explicable."""
+    motivos: dict[int, set] = {}
+
+    def añadir(iid, motivo):
+        motivos.setdefault(iid, set()).add(motivo)
+
+    for c in cestas_:
+        for it in c["items"]:
+            if it.get("item_id"):
+                añadir(it["item_id"], c["slug"])
+    for m in margenes_[:30]:
+        añadir(m["item_id"], "receta rentable")
+        fila = con.execute("SELECT reactivos_ids FROM receta WHERE spell_id=?",
+                           (m["spell_id"],)).fetchone()
+        for trozo in (fila[0] if fila and fila[0] else "").split(","):
+            if ":" in trozo:
+                try:
+                    añadir(int(trozo.split(":")[0]), "reactivo")
+                except ValueError:
+                    pass
+
+    salida = []
+    for iid, razones in motivos.items():
+        p = precios.get(iid)
+        if not p:
+            continue
+        nombre = con.execute("SELECT nombre FROM objeto WHERE item_id=?", (iid,)).fetchone()
+        hist = dias.get(iid) or {}
+        hace7 = None
+        if hist:
+            tope_d = max(hist)
+            previos = [v for d, v in hist.items() if d <= tope_d - 7 and v]
+            hace7 = min(previos) if previos else None
+        razones_txt = ", ".join(sorted(razones))
+        # prioridad: 0 = consumible de raid, 1 = producto de receta, 2 = reactivo
+        prioridad = 0 if razones - {"reactivo", "receta rentable"} else (
+            1 if "receta rentable" in razones else 2)
+        salida.append({
+            "item_id": iid, "nombre": nombre[0] if nombre else str(iid),
+            "motivo": razones_txt, "prioridad": prioridad,
+            "ahora": p["low"], "hace7": hace7,
+            "cambio": round((p["low"] - hace7) / hace7 * 100, 1) if hace7 else None,
+            "ventas_dia": (ventas.get(iid) or {}).get("sold"),
+            "subastas": p["auctions"],
+            "serie": serie_dias(dias, iid),
+        })
+    # primero lo que más se mueve y tiene liquidez
+    salida.sort(key=lambda r: (r["prioridad"], -(abs(r["cambio"] or 0)),
+                               -(r["ventas_dia"] or 0)))
+    return salida[:tope]
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--casa", default="EU-B111-Alliance")
@@ -213,10 +277,16 @@ def main() -> None:
             if precios else 0,
             "con_liquidez": len(ventas),
         },
-        "cestas": cestas(con, cfg, precios, dias, ventas),
-        "margenes": margenes(con, precios, ventas)[:60],
-        "movers": movers(con, precios, dias, ventas),
+        "cestas": [],
+        "margenes": [],
+        "movers": [],
+        "watchlist": [],
     }
+    datos["cestas"] = cestas(con, cfg, precios, dias, ventas)
+    datos["margenes"] = margenes(con, precios, ventas)[:60]
+    datos["movers"] = movers(con, precios, dias, ventas)
+    datos["watchlist"] = construir_watchlist(con, datos["cestas"], datos["margenes"],
+                                             precios, dias, ventas)
     SALIDA.write_text(json.dumps(datos, ensure_ascii=False, indent=1), encoding="utf-8")
 
     k = datos["kpi"]
@@ -230,6 +300,7 @@ def main() -> None:
     print(f"  margenes: {len(datos['margenes'])} · con oro/dia {len(con_dia)}"
           f" · mejor {con_dia[0]['producto'] if con_dia else '—'}")
     print(f"  movers ±15%: {len(datos['movers'])}")
+    print(f"  watchlist: {len(datos['watchlist'])} objetos con 30 días de serie")
     print(f"  escrito {SALIDA.relative_to(RAIZ)}")
 
 
