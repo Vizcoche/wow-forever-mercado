@@ -138,6 +138,25 @@ const $=s=>document.querySelector(s);
 function esc(s){return (s==null?"":String(s)).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
 function labelSpec(slug){const p=slug.split("-");const cls=p.pop();return cap(p.join(" "))+" · "+cap(cls);}
+// clase del personaje (nombre localizado, acentos) -> clave de clase de bis.json
+function claseKey(nombre){
+  const n=String(nombre||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  const m={"druida":"druid","cazador":"hunter","mago":"mage","paladin":"paladin",
+    "sacerdote":"priest","picaro":"rogue","chaman":"shaman","brujo":"warlock","guerrero":"warrior",
+    "druid":"druid","hunter":"hunter","mage":"mage","priest":"priest","rogue":"rogue",
+    "shaman":"shaman","warlock":"warlock","warrior":"warrior"};
+  return m[n]||null;
+}
+function cargarSpecs(){
+  const sel=$("#specSel");
+  const ck=pj&&pj.char&&pj.char.cls?claseKey(pj.char.cls.name):null;
+  const lista=ck?BIS.specs.filter(s=>s.clase===ck):BIS.specs.slice();
+  sel.innerHTML=(lista.length?'<option value="">— elige una spec —</option>':"")
+    +lista.map(s=>'<option value="'+s.slug+'">'+labelSpec(s.slug)+"</option>").join("");
+  if(lista.length&&specActual&&lista.some(s=>s.slug===specActual)){sel.value=specActual;}
+  else{sel.selectedIndex=0;if(lista.length)specActual=lista[0].slug;else specActual=null;}
+  sel.disabled=false;
+}
 function oro(c){if(!c&&c!==0)return "—";c=Number(c);if(c>=10000)return Math.round(c/10000).toLocaleString("es")+" g";
   if(c>=100)return (c/100).toFixed(0)+" p";return c+" c";}
 function colorQ(q){return COLOR[String(q||"common").toLowerCase()]||"#fff";}
@@ -162,7 +181,7 @@ async function buscar(){
     pj=d;
     $("#estado").innerHTML="";
     preselecciona(d);
-    sel.disabled=false;
+    cargarSpecs();
     pintar();
   }catch(e){
     $("#estado").innerHTML="";
@@ -275,12 +294,9 @@ document.querySelector("#doll").addEventListener("click",e=>{
     const [b,p]=await Promise.all([fetch("./bis.json"),fetch("./precios.json")]);
     BIS=await b.json();PRECIOS=await p.json();
   }catch(e){$("#aviso").insertAdjacentHTML("afterbegin","<b>No se pudieron cargar las listas BiS localmente.</b> ");}
-  sel.innerHTML='<option value="">— elige una spec —</option>'+BIS.specs.map(s=>'<option value="'+s.slug+'">'+labelSpec(s.slug)+"</option>").join("");
-  // preselección inicial por defecto (druida feral dps, la más probable)
-  specActual=BIS.specs.some(s=>s.slug==="feral-dps-druid")?"feral-dps-druid":
-             (BIS.specs[0]&&BIS.specs[0].slug);
-  sel.value=specActual;
-  sel.disabled=false;
+  // el selector se llena al buscar (con las specs de la clase del personaje)
+  sel.innerHTML='<option value="">Busca un personaje para elegir su spec</option>';
+  sel.disabled=true;
 })();
 </script>
 </body>
