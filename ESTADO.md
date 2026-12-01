@@ -80,13 +80,9 @@ Corre todo, publica panel y ficha en Pages, sube artefacto y abre issue de alert
 
 ## 5. Decisiones abiertas
 
-1. **Ficha para 4-6 miembros de la guild.** El usuario quiere: no guardar histórico, contrastar el
-   equipo puesto con un **selector de spec**. Dos caminos:
-   - **A (recomendada)**: `config/roster.json` con los nombres → el workflow genera una página por
-     persona y un índice con buscador. Sin infraestructura nueva, sin CORS, actualización diaria.
-   - **B**: proxy en Cloudflare Workers (free) para consulta en vivo de cualquier nombre. Requiere
-     cuenta de Cloudflare del usuario (3 min suyos: crear cuenta y aprobar el login); el despliegue lo
-     haría el agente.
+1. **Ficha para toda la guild — DECIDIDO: opción B (Cloudflare Worker).** El usuario la eligió el
+   1-dic: quiere que cualquiera de la guild consulte su personaje en vivo, no solo una lista cerrada.
+   Plan detallado en la sección 8.
 2. **Validar la cesta de Hyjal** cuando la raid abra el 9-dic.
 3. **Cliente OAuth de Blizzard** cuando llegue el móvil nuevo (sábado 5-dic): da fuente propia,
    nombres en castellano también para objetos custom y fin del "todo depende de Everlook".
@@ -112,3 +108,50 @@ gh workflow run actualizar.yml
 ```
 
 Skill relacionada con todo esto: **`wow-forever-market-data`** (fuentes, límites medidos, trampas).
+
+## 8. Plan Cloudflare (siguiente sesión, decidido)
+
+Objetivo: que **cualquier miembro de la guild** abra una página, escriba su nombre y apellido y vea su
+equipo contra la lista BiS de la spec que elija. Sin guardar histórico de nadie.
+
+**Reparto de trabajo**
+
+- El usuario (3 minutos): crear cuenta en `dash.cloudflare.com` (correo y contraseña, sin tarjeta para
+  el plan gratis de Workers) y **aprobar el login** cuando el agente lance `wrangler login`.
+- El agente: instalar `wrangler`, escribir y desplegar el Worker, conectarlo a la página y probarlo.
+
+**Entorno verificado**: Node v24.19.0, npm 11.17.0 y npx disponibles en el PATH.
+
+**Arquitectura**
+
+```
+navegador  →  https://<worker>.workers.dev/pj?nombre=<slug>&locale=es
+                 └─ Worker: fetch a foreverspec.com (sin problema de CORS desde el servidor)
+                    + Cache API 60 s + `Access-Control-Allow-Origin: *`
+             ←  JSON de la armería intacto
+página estática (Pages) → lee ese JSON y pinta el muñeco con las listas BiS publicadas
+```
+
+**Piezas a crear**
+
+1. `worker/wrangler.toml` + `worker/index.js`: proxy con lista blanca de host, caché de 60 s, CORS
+   abierto solo para `vizcoche.github.io`, y rechazo de cualquier ruta que no sea `/pj`.
+2. Exportar desde el workflow lo que la página necesita para pintar sin base de datos:
+   `web/bis.json` (30 specs, orden de slots) y `web/precios.json` (último mínimo por objeto).
+   Se generan con un script nuevo a partir de `bis`/`bis_item` y de `precio_ultimo`.
+3. `web/buscar.html`: buscador nombre+apellido, selector de spec (30), muñeco reutilizando el CSS y el
+   JS de `ficha_visual.py` (mismo lenguaje visual), aviso de que el equipo mostrado es el de la spec
+   activa al desconectar.
+4. Enlace desde el panel y desde `ficha.html`; `noindex` en todas las páginas de personajes.
+
+**Reglas que no se rompen**
+
+- No se guarda nada de nadie: la página es efímera y el Worker solo cachea 60 s.
+- Atribución visible a Blizzard y a Everlook.
+- Si el Worker cae, la página debe decirlo y no inventar datos; la ficha propia (`ficha.html`) sigue
+  funcionando porque se genera en CI.
+
+**Criterio de aceptación**
+
+Desde el móvil, en la URL pública, buscar `vizcoché ojosdeweber`, cambiar entre *Feral tanque* y
+*Feral dps*, ver el muñeco con iconos, tooltips en castellano y el puesto BiS de cada pieza.
