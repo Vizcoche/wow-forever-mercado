@@ -37,6 +37,44 @@ python scripts/personaje.py --nombre "Nombre Apellido" --captura --spec feral-ta
 
 Solo stdlib de Python 3.11+. Sin dependencias.
 
+## Cómo acceder a los datos
+
+**1. Panel web** — `https://vizcoche.github.io/wow-forever-mercado/`
+Sin login, funciona en el móvil. Se regenera cada día a las 06:10.
+
+**2. Alertas** — pestaña **Issues** de este repo.
+Cada día que algún objeto del seguimiento suba ≥25 % en un día, caiga ≥20 % o acumule ≥50 % en una
+semana, se abre una issue con la tabla y el motivo. GitHub avisa por correo si sigues el repo
+(*Watch → All activity*), y con la app del móvil llega como notificación.
+
+**3. Artefacto** — Actions → `actualizar-mercado` → `panel-mercado`.
+El HTML exacto de cada ejecución, guardado 90 días.
+
+**4. En local** — todo el pipeline, sin depender de nadie:
+
+```bash
+python scripts/colector.py --casa EU-B111-Alliance   # precios de la casa
+python scripts/ingesta.py                            # objetos y recetas
+python scripts/analisis.py                           # márgenes, cestas, seguimiento
+python scripts/panel.py                              # panel HTML
+python scripts/alertas.py                            # alertas del día
+```
+
+Y la base para consultarla a mano:
+
+```sql
+-- los 20 objetos que más oro mueven
+SELECT o.nombre, MIN(p.low), MIN(p.median), SUM(p.auctions)
+FROM precio p JOIN objeto o ON o.item_id = p.item_id
+GROUP BY p.item_id ORDER BY SUM(p.auctions) DESC LIMIT 20;
+
+-- precio de un objeto en los últimos 30 días
+SELECT day, low FROM dia WHERE item_id = 13446 ORDER BY day;
+```
+
+La base vive en `data/mercado.db` y no se versiona: se reconstruye en unos minutos con los comandos
+de arriba.
+
 ## Fuentes
 
 | Fuente | Uso |

@@ -11,6 +11,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  issues: write
 
 concurrency:
   group: mercado
@@ -59,6 +60,22 @@ jobs:
               print(f"- Cesta {c['titulo']}: {len(con_precio)}/{len(c['items'])} con subasta")
           print(f"- Movers ±15 %: {len(d['movers'])}")
           PY
+
+      - name: Alertas de mercado
+        id: alertas
+        run: python scripts/alertas.py
+
+      - name: Abrir una issue si hay alertas
+        if: steps.alertas.outputs.hay == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          titulo="Alertas de mercado — $(date -u +%Y-%m-%d)"
+          if gh issue list --search "$titulo in:title" --json title --jq '.[].title' | grep -q .; then
+            echo "La issue de hoy ya existe."
+            exit 0
+          fi
+          gh issue create --title "$titulo" --body-file alertas.md
 
       - name: Guardar el panel como artefacto
         uses: actions/upload-artifact@v4

@@ -195,6 +195,18 @@ def serie_dias(dias: dict, iid: int, n: int = 30) -> list:
     return [hist.get(tope - n + 1 + i) for i in range(n)]
 
 
+def cambio_ultimo_dia(dias: dict, iid: int):
+    """Variación del último día con datos frente al anterior, si son consecutivos."""
+    hist = dias.get(iid) or {}
+    if len(hist) < 2:
+        return None
+    dias_orden = sorted(hist)
+    ultimo, previo = dias_orden[-1], dias_orden[-2]
+    if ultimo - previo != 1 or not hist[previo]:
+        return None
+    return round((hist[ultimo] - hist[previo]) / hist[previo] * 100, 1)
+
+
 def construir_watchlist(con: sqlite3.Connection, cestas_: list, margenes_: list,
                         precios: dict, dias: dict, ventas: dict, tope: int = 140) -> list[dict]:
     """Objetos a seguir: consumibles de las cestas, productos de las mejores recetas
@@ -240,6 +252,7 @@ def construir_watchlist(con: sqlite3.Connection, cestas_: list, margenes_: list,
             "motivo": razones_txt, "prioridad": prioridad,
             "ahora": p["low"], "hace7": hace7,
             "cambio": round((p["low"] - hace7) / hace7 * 100, 1) if hace7 else None,
+            "cambio_dia": cambio_ultimo_dia(dias, iid),
             "ventas_dia": (ventas.get(iid) or {}).get("sold"),
             "subastas": p["auctions"],
             "serie": serie_dias(dias, iid),

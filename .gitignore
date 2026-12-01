@@ -10,6 +10,7 @@ data/raw/personajes/
 
 # Panel generado: lo produce el workflow, no hace falta versionarlo
 panel/
+alertas.md
 
 __pycache__/
 *.pyc
