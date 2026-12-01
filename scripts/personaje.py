@@ -55,7 +55,7 @@ CREATE TABLE IF NOT EXISTS pj_meta (
     hermandad TEXT, talentos TEXT, PRIMARY KEY (pj, spec)
 );
 CREATE TABLE IF NOT EXISTS pj_equipo (
-    pj TEXT, spec TEXT, slot TEXT, item_id INTEGER, nombre TEXT, calidad TEXT,
+    pj TEXT, spec TEXT, slot TEXT, item_id INTEGER, nombre TEXT, calidad TEXT, lineas TEXT,
     PRIMARY KEY (pj, spec, slot)
 );
 """
@@ -135,7 +135,9 @@ def exportar(con, pj: str, media: dict | None = None, spec_activa: str | None = 
             "reglas": m["reglas"], "hermandad": m["hermandad"],
             "media": media or {},
             "equipo": [{"slot": e["slot"], "item_id": e["item_id"], "nombre": e["nombre"],
-                        "calidad": e["calidad"]} for e in equipos],
+                        "calidad": e["calidad"],
+                        "lineas": json.loads(e["lineas"]) if e["lineas"] else []}
+                       for e in equipos],
         })
     # Render del personaje tal como está ahora: se guarda por spec, porque
     # Blizzard regenera la imagen al desconectar y solo hay una "actual".
@@ -161,6 +163,10 @@ def capturar(args) -> None:
     datos = armeria(args.nombre, args.region, args.sin_cache, getattr(args, "refrescar", False))
     con = sqlite3.connect(DB)
     con.executescript(ESQUEMA)
+    try:  # bases creadas antes de la columna de líneas del tooltip
+        con.execute("ALTER TABLE pj_equipo ADD COLUMN lineas TEXT")
+    except sqlite3.OperationalError:
+        pass
     ch = datos["char"]
     candidatos = solape(con, datos)
     spec = args.spec or (candidatos[0][0] if candidatos else "sin-spec")
@@ -175,8 +181,9 @@ def capturar(args) -> None:
     for slot, eqslot in SLOTS.items():
         e = equipados.get(eqslot)
         if e:
-            con.execute("INSERT INTO pj_equipo VALUES (?,?,?,?,?,?)",
-                        (pj, spec, slot, e["id"], e["name"], e.get("q")))
+            con.execute("INSERT INTO pj_equipo VALUES (?,?,?,?,?,?,?)",
+                        (pj, spec, slot, e["id"], e["name"], e.get("q"),
+                         json.dumps(e.get("lines") or [], ensure_ascii=False)))
     con.commit()
 
     exportar(con, pj, datos.get("media"), spec)

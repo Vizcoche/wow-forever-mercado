@@ -104,6 +104,65 @@ def data_uri(url: str, nombre: str, mime: str) -> str:
     return f"data:{mime};base64," + base64.b64encode(datos).decode()
 
 
+CACHE_ES = RAIZ / "config" / "nombres_es.json"
+
+# Traducción de las frases que repite el cliente en inglés (Everlook solo sirve enUS).
+FRASES = [("Binds when picked up", "Se liga al recogerlo"),
+          ("Binds when equipped", "Se liga al equiparlo"),
+          ("Binds when used", "Se liga al usarlo"),
+          ("Requires Level", "Requiere nivel"),
+          ("Requires ", "Requiere "),
+          ("Durability", "Durabilidad"),
+          ("Sell Price", "Precio de venta"),
+          ("Item Level", "Nivel de objeto"),
+          ("Unique", "Único"), ("Unique-Equipped", "Único-equipado"),
+          ("Critical Strike", "golpe crítico"), ("Attack Power", "poder de ataque"),
+          ("Spell Power", "poder con hechizos"), ("Spell Damage", "daño con hechizos"),
+          ("Healing", "sanación"), ("Mana", "maná"), ("Health", "salud"),
+          ("Agility", "agilidad"), ("Stamina", "aguante"), ("Intellect", "intelecto"),
+          ("Spirit", "espíritu"), ("Strength", "fuerza"), ("Armor", "armadura"),
+          ("Damage", "daño"), ("Speed", "velocidad"), ("Hit", "golpe"),
+          ("Dodge", "esquiva"), ("Parry", "parada"), ("Block", "bloqueo"),
+          ("Defense", "defensa"), ("Resistance", "resistencia"), ("resistances", "resistencias"),
+          ("per 5 sec", "cada 5 s"), ("Use:", "Uso:"), ("Equip:", "Equipar:"),
+          ("Chance on hit:", "Probabilidad al golpear:"),
+          ("Main Hand", "Mano principal"), ("Off Hand", "Mano izquierda"),
+          ("Two-Hand", "Dos manos"), ("One-Hand", "Una mano"),
+          ("Head", "Cabeza"), ("Neck", "Cuello"), ("Shoulder", "Hombros"),
+          ("Chest", "Pecho"), ("Waist", "Cintura"), ("Legs", "Piernas"),
+          ("Feet", "Pies"), ("Wrist", "Muñeca"), ("Hands", "Manos"),
+          ("Finger", "Dedo"), ("Trinket", "Abalorio"), ("Back", "Espalda"),
+          ("Shirt", "Camisa"), ("Tabard", "Tabardo"), ("Held In Off-hand", "Sostenido")]
+
+
+def traducir(linea: str) -> str:
+    salida = linea
+    for en, es in FRASES:
+        salida = salida.replace(en, es)
+    return salida
+
+
+def nombre_es(item_id: int, por_defecto: str) -> str:
+    """Nombre en castellano desde Wowhead (solo el nombre; las características salen
+    siempre de los datos de Forever). Cacheado en config/nombres_es.json."""
+    cache = json.loads(CACHE_ES.read_text(encoding="utf-8")) if CACHE_ES.exists() else {}
+    if str(item_id) in cache:
+        return cache[str(item_id)] or por_defecto
+    nombre = ""
+    try:
+        url = f"https://nether.wowhead.com/tooltip/item/{item_id}?dataEnv=1&locale=6"
+        req = urllib.request.Request(url, headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=25) as r:
+            datos = json.loads(r.read())
+        nombre = (datos.get("name") or "").strip()
+    except Exception:
+        nombre = ""
+    cache[str(item_id)] = nombre
+    CACHE_ES.parent.mkdir(parents=True, exist_ok=True)
+    CACHE_ES.write_text(json.dumps(cache, ensure_ascii=False, indent=0), encoding="utf-8")
+    return nombre or por_defecto
+
+
 def oro(c) -> str:
     if not c:
         return "—"
@@ -246,7 +305,13 @@ def tarjeta(slot: str, equipo: dict | None, puesto: int | None, det: dict, extra
     if equipo:
         icono = data_uri(f"https://everlookdb.com/i/{det.get('icon')}.jpg",
                          f"i{det.get('icon')}.jpg", "image/jpeg") if det.get("icon") else ""
-    lineas = [l.strip() for l in str(det.get("text") or "").split("/") if l.strip()]
+    # Prioridad: las líneas que da la armería (castellano y datos de Forever).
+    # Si la captura es antigua y no las tiene, se traducen las del cliente.
+    lineas = []
+    if equipo and equipo.get("lineas"):
+        lineas = [str(l[0]) for l in equipo["lineas"] if l and l[0]]
+    if not lineas:
+        lineas = [traducir(l.strip()) for l in str(det.get("text") or "").split("/") if l.strip()]
     tip = ""
     if equipo and lineas:
         cuerpo = "".join(f'<div class="tline">{html.escape(l)}</div>' for l in lineas[1:])
@@ -317,7 +382,7 @@ def main() -> None:
                 mio = ' class="mio"' if e and e["item_id"] == o["item_id"] else ""
                 filas.append(f'<tr{mio}><td class="num dim">{n}</td>'
                              f'<td style="color:{COLOR.get((o["rareza"] or "common").lower(), "#fff")}">'
-                             f'{html.escape(o["nombre"] or "")}</td>'
+                             f'{html.escape(nombre_es(o["item_id"], o["nombre"] or ""))}</td>'
                              f'<td class="dim">{html.escape(o["fuente"])}</td>'
                              f'<td class="num dim">{oro(o["precio"])}</td></tr>')
             detalles.append(

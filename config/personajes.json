@@ -1,10 +1,10 @@
 {
  "pj": "vizcoché-ojosdeweber",
- "actualizado": 1796129274,
+ "actualizado": 1796129928,
  "specs": [
   {
    "spec": "feral-dps-druid",
-   "ts": 1796079735,
+   "ts": 1796129928,
    "nivel": 60,
    "clase": "Druida",
    "reglas": "Normal",
@@ -19,97 +19,734 @@
      "slot": "back",
      "item_id": 10267,
      "nombre": "Manteo de obra maestra de la bestia",
-     "calidad": "UNCOMMON"
+     "calidad": "UNCOMMON",
+     "lineas": [
+      [
+       "Se liga al equiparlo",
+       "w"
+      ],
+      [
+       "Espalda",
+       "w",
+       null
+      ],
+      [
+       "39 armadura",
+       "w"
+      ],
+      [
+       "+6 agilidad",
+       "w"
+      ],
+      [
+       "+5 fuerza",
+       "w"
+      ],
+      [
+       "+11 aguante",
+       "w"
+      ],
+      [
+       "Necesitas ser de nivel 56",
+       "w"
+      ]
+     ]
     },
     {
      "slot": "chest",
      "item_id": 15064,
      "nombre": "Arnés de oso de guerra",
-     "calidad": "RARE"
+     "calidad": "RARE",
+     "lineas": [
+      [
+       "Se liga al equiparlo",
+       "w"
+      ],
+      [
+       "Pecho",
+       "w",
+       "Cuero"
+      ],
+      [
+       "158 armadura",
+       "w"
+      ],
+      [
+       "+18 agilidad",
+       "w"
+      ],
+      [
+       "+11 fuerza",
+       "w"
+      ],
+      [
+       "+27 aguante",
+       "w"
+      ],
+      [
+       "Encantado: Aguante +5 y armadura +40",
+       "g"
+      ],
+      [
+       "Durabilidad 44 / 100",
+       "w"
+      ],
+      [
+       "Necesitas ser de nivel 50",
+       "w"
+      ]
+     ]
     },
     {
      "slot": "feet",
      "item_id": 10257,
      "nombre": "Botas de filibustero de la bestia",
-     "calidad": "UNCOMMON"
+     "calidad": "UNCOMMON",
+     "lineas": [
+      [
+       "Se liga al equiparlo",
+       "w"
+      ],
+      [
+       "Pies",
+       "w",
+       "Cuero"
+      ],
+      [
+       "109 armadura",
+       "w"
+      ],
+      [
+       "+8 agilidad",
+       "w"
+      ],
+      [
+       "+6 fuerza",
+       "w"
+      ],
+      [
+       "+15 aguante",
+       "w"
+      ],
+      [
+       "Encantado: Aguante +5 y armadura +40",
+       "g"
+      ],
+      [
+       "Durabilidad 19 / 45",
+       "w"
+      ],
+      [
+       "Necesitas ser de nivel 57",
+       "w"
+      ]
+     ]
     },
     {
      "slot": "finger 1",
      "item_id": 11991,
      "nombre": "Anillo de mercurio de la bestia",
-     "calidad": "UNCOMMON"
+     "calidad": "UNCOMMON",
+     "lineas": [
+      [
+       "Se liga al equiparlo",
+       "w"
+      ],
+      [
+       "Dedo",
+       "w",
+       null
+      ],
+      [
+       "+6 agilidad",
+       "w"
+      ],
+      [
+       "+4 fuerza",
+       "w"
+      ],
+      [
+       "+10 aguante",
+       "w"
+      ],
+      [
+       "Necesitas ser de nivel 54",
+       "w"
+      ]
+     ]
     },
     {
      "slot": "finger 2",
      "item_id": 11991,
      "nombre": "Anillo de mercurio de la bestia",
-     "calidad": "UNCOMMON"
+     "calidad": "UNCOMMON",
+     "lineas": [
+      [
+       "Se liga al equiparlo",
+       "w"
+      ],
+      [
+       "Dedo",
+       "w",
+       null
+      ],
+      [
+       "+6 agilidad",
+       "w"
+      ],
+      [
+       "+4 fuerza",
+       "w"
+      ],
+      [
+       "+10 aguante",
+       "w"
+      ],
+      [
+       "Necesitas ser de nivel 54",
+       "w"
+      ]
+     ]
     },
     {
      "slot": "hands",
      "item_id": 15063,
      "nombre": "Guanteletes de demosaurio",
-     "calidad": "RARE"
+     "calidad": "RARE",
+     "lineas": [
+      [
+       "Se liga al equiparlo",
+       "w"
+      ],
+      [
+       "Manos",
+       "w",
+       "Cuero"
+      ],
+      [
+       "103 armadura",
+       "w"
+      ],
+      [
+       "+9 aguante",
+       "w"
+      ],
+      [
+       "+14 golpe crítico",
+       "g"
+      ],
+      [
+       "+28 Poder de ataque",
+       "g"
+      ],
+      [
+       "Encantado: Aguante +5 y armadura +40",
+       "g"
+      ],
+      [
+       "Durabilidad 11 / 35",
+       "w"
+      ],
+      [
+       "Necesitas ser de nivel 53",
+       "w"
+      ],
+      [
+       "Armadura de Demosaurio (1/2)",
+       "y"
+      ],
+      [
+       "  Leotardos de demosaurio",
+       "m"
+      ],
+      [
+       "  Guanteletes de demosaurio",
+       "y"
+      ],
+      [
+       "(2) Bonif.: Mejora un 2,0% tu probabilidad de golpear.",
+       "m"
+      ]
+     ]
     },
     {
      "slot": "head",
      "item_id": 10261,
      "nombre": "Pañuelo de filibustero del bandido",
-     "calidad": "UNCOMMON"
+     "calidad": "UNCOMMON",
+     "lineas": [
+      [
+       "Se liga al equiparlo",
+       "w"
+      ],
+      [
+       "Cabeza",
+       "w",
+       "Cuero"
+      ],
+      [
+       "130 armadura",
+       "w"
+      ],
+      [
+       "+9 agilidad",
+       "w"
+      ],
+      [
+       "+20 aguante",
+       "w"
+      ],
+      [
+       "+23 Poder de ataque",
+       "g"
+      ],
+      [
+       "Durabilidad 17 / 50",
+       "w"
+      ],
+      [
+       "Necesitas ser de nivel 58",
+       "w"
+      ]
+     ]
     },
     {
      "slot": "legs",
      "item_id": 15065,
      "nombre": "Prendas de lana de oso de guerra",
-     "calidad": "RARE"
+     "calidad": "RARE",
+     "lineas": [
+      [
+       "Se liga al equiparlo",
+       "w"
+      ],
+      [
+       "Piernas",
+       "w",
+       "Cuero"
+      ],
+      [
+       "142 armadura",
+       "w"
+      ],
+      [
+       "+18 agilidad",
+       "w"
+      ],
+      [
+       "+28 fuerza",
+       "w"
+      ],
+      [
+       "+12 aguante",
+       "w"
+      ],
+      [
+       "Encantado: Aguante +5 y armadura +40",
+       "g"
+      ],
+      [
+       "Durabilidad 31 / 75",
+       "w"
+      ],
+      [
+       "Necesitas ser de nivel 52",
+       "w"
+      ]
+     ]
     },
     {
      "slot": "neck",
      "item_id": 12034,
      "nombre": "Collar de mármol del oso",
-     "calidad": "UNCOMMON"
+     "calidad": "UNCOMMON",
+     "lineas": [
+      [
+       "Se liga al equiparlo",
+       "w"
+      ],
+      [
+       "Cuello",
+       "w",
+       null
+      ],
+      [
+       "+9 fuerza",
+       "w"
+      ],
+      [
+       "+9 aguante",
+       "w"
+      ],
+      [
+       "Necesitas ser de nivel 48",
+       "w"
+      ]
+     ]
     },
     {
      "slot": "ranged",
      "item_id": 263411,
      "nombre": "Ídolo de las mareas cambiantes",
-     "calidad": "UNCOMMON"
+     "calidad": "UNCOMMON",
+     "lineas": [
+      [
+       "Se liga al recogerlo",
+       "w"
+      ],
+      [
+       "Reliquia",
+       "w",
+       "Ídolo"
+      ],
+      [
+       "Equipar: Reduce el coste de maná de los hechizos de cambio de forma 40 p.",
+       "g"
+      ]
+     ]
     },
     {
      "slot": "shoulder",
      "item_id": 13116,
      "nombre": "Bufas de lo oculto",
-     "calidad": "RARE"
+     "calidad": "RARE",
+     "lineas": [
+      [
+       "Se liga al equiparlo",
+       "w"
+      ],
+      [
+       "Hombro",
+       "w",
+       "Cuero"
+      ],
+      [
+       "129 armadura",
+       "w"
+      ],
+      [
+       "+4 intelecto",
+       "w"
+      ],
+      [
+       "+22 agilidad",
+       "w"
+      ],
+      [
+       "+7 aguante",
+       "w"
+      ],
+      [
+       "Durabilidad 23 / 60",
+       "w"
+      ],
+      [
+       "Necesitas ser de nivel 56",
+       "w"
+      ]
+     ]
     },
     {
      "slot": "trinket 1",
      "item_id": 10455,
      "nombre": "Esencia encadenada de Eranikus",
-     "calidad": "UNCOMMON"
+     "calidad": "UNCOMMON",
+     "lineas": [
+      [
+       "Se liga al recogerlo",
+       "w"
+      ],
+      [
+       "Único",
+       "w"
+      ],
+      [
+       "Alhaja",
+       "w",
+       null
+      ],
+      [
+       "Usar: Crea una nube de veneno en un radio de 6 m alrededor del taumaturgo. Los enemigos dentro de la nube reciben 154 p. de daño de Naturaleza cada 2 s. El daño a los trols es 2 veces mayor. Dura 20 s. (10 min de tiempo de reutilización).",
+       "g"
+      ]
+     ]
     },
     {
      "slot": "trinket 2",
      "item_id": 1490,
      "nombre": "Talismán guardián",
-     "calidad": "UNCOMMON"
+     "calidad": "UNCOMMON",
+     "lineas": [
+      [
+       "Se liga al recogerlo",
+       "w"
+      ],
+      [
+       "Alhaja",
+       "w",
+       null
+      ],
+      [
+       "+9 aguante",
+       "w"
+      ],
+      [
+       "Usar: Reduce 10 m el alcance de detección de los enemigos durante 15 s. (15 min de tiempo de reutilización).",
+       "g"
+      ]
+     ]
     },
     {
      "slot": "waist",
      "item_id": 16713,
      "nombre": "Cinturón Oficioscuro",
-     "calidad": "RARE"
+     "calidad": "RARE",
+     "lineas": [
+      [
+       "Se liga al equiparlo",
+       "w"
+      ],
+      [
+       "Cintura",
+       "w",
+       "Cuero"
+      ],
+      [
+       "93 armadura",
+       "w"
+      ],
+      [
+       "+14 agilidad",
+       "w"
+      ],
+      [
+       "+9 fuerza",
+       "w"
+      ],
+      [
+       "+10 aguante",
+       "w"
+      ],
+      [
+       "+11 espíritu",
+       "g"
+      ],
+      [
+       "Durabilidad 10 / 35",
+       "w"
+      ],
+      [
+       "Necesitas ser de nivel 53",
+       "w"
+      ],
+      [
+       "Armadura Oficioscuro (1/8)",
+       "y"
+      ],
+      [
+       "  Cinturón Oficioscuro",
+       "y"
+      ],
+      [
+       "  Botas Oficioscuro",
+       "m"
+      ],
+      [
+       "  Brazales Oficioscuro",
+       "m"
+      ],
+      [
+       "  Túnica Oficioscuro",
+       "m"
+      ],
+      [
+       "  Bufas Oficioscuro",
+       "m"
+      ],
+      [
+       "  Pantalones Oficioscuro",
+       "m"
+      ],
+      [
+       "  Guantes Oficioscuro",
+       "m"
+      ],
+      [
+       "  Cofia Oficioscuro",
+       "m"
+      ],
+      [
+       "(2) Bonif.: +8 p. de todas las resistencias.",
+       "m"
+      ],
+      [
+       "(3) Bonif.: +30 p. de poder de ataque.",
+       "m"
+      ],
+      [
+       "(4) Bonif.: Al recibir un golpe en combate, hay un 5% de probabilidades de eliminar un efecto de frenado de ti. Solo puede ocurrir una vez cada 60 s.",
+       "m"
+      ],
+      [
+       "(5) Bonif.: Existe la probabilidad de que los ataques cuerpo a cuerpo restauren 20 p. de energía.",
+       "m"
+      ],
+      [
+       "(6) Bonif.: Restaura 15 p. de salud cada 5 s.",
+       "m"
+      ]
+     ]
     },
     {
      "slot": "weapon",
      "item_id": 22208,
      "nombre": "Martillo de piedra de lava",
-     "calidad": "RARE"
+     "calidad": "RARE",
+     "lineas": [
+      [
+       "Se liga al recogerlo",
+       "w"
+      ],
+      [
+       "Dos manos",
+       "w",
+       "Maza"
+      ],
+      [
+       "135 - 203 Daño",
+       "w",
+       "Velocidad 3,40"
+      ],
+      [
+       "(49,7 daño por segundo)",
+       "w"
+      ],
+      [
+       "+12 intelecto",
+       "w"
+      ],
+      [
+       "+13 fuerza",
+       "w"
+      ],
+      [
+       "+14 aguante",
+       "w"
+      ],
+      [
+       "+20 poder con hechizos",
+       "g"
+      ],
+      [
+       "Durabilidad 42 / 100",
+       "w"
+      ],
+      [
+       "Necesitas ser de nivel 53",
+       "w"
+      ]
+     ]
     },
     {
      "slot": "wrist",
-     "item_id": 16710,
-     "nombre": "Brazales Oficioscuro",
-     "calidad": "RARE"
+     "item_id": 226788,
+     "nombre": "Braciles cuoroferal",
+     "calidad": "RARE",
+     "lineas": [
+      [
+       "Se liga al recogerlo",
+       "w"
+      ],
+      [
+       "Muñeca",
+       "w",
+       "Cuero"
+      ],
+      [
+       "79 armadura",
+       "w"
+      ],
+      [
+       "+9 intelecto",
+       "w"
+      ],
+      [
+       "+8 agilidad",
+       "w"
+      ],
+      [
+       "+10 fuerza",
+       "w"
+      ],
+      [
+       "+9 aguante",
+       "w"
+      ],
+      [
+       "Durabilidad 35 / 35",
+       "w"
+      ],
+      [
+       "Vestiduras cuoroferal (1/8)",
+       "y"
+      ],
+      [
+       "  Botas cuoroferal",
+       "m"
+      ],
+      [
+       "  Peto cuoroferal",
+       "m"
+      ],
+      [
+       "  Guantes cuoroferal",
+       "m"
+      ],
+      [
+       "  Yelmo cuoroferal",
+       "m"
+      ],
+      [
+       "  Piernas cuoroferal",
+       "m"
+      ],
+      [
+       "  Sobrehombros cuoroferal",
+       "m"
+      ],
+      [
+       "  Cintura cuoroferal",
+       "m"
+      ],
+      [
+       "  Braciles cuoroferal",
+       "y"
+      ],
+      [
+       "(2) Bonif.: +8 p. de todas las resistencias.",
+       "m"
+      ],
+      [
+       "(3) Bonif.: Restaura 8 p. de maná cada 5 s.",
+       "m"
+      ],
+      [
+       "(4) Bonif.: Existe la posibilidad de que los lanzamientos de hechizos restauren 200 p. de maná, de que los ataques cuerpo a cuerpo regeneren 20 p. de energía durante 5 s y de que generes 10 p. de ira al recibir un ataque cuerpo a cuerpo.",
+       "m"
+      ],
+      [
+       "(5) Bonif.: Al recibir un golpe en combate, hay un 5% de probabilidades de aumentar un 10% tu velocidad de movimiento durante 8 s. Solo puede ocurrir una vez cada 60 s.",
+       "m"
+      ],
+      [
+       "(6) Bonif.: +40 p. de poder de ataque.",
+       "m"
+      ],
+      [
+       "(6) Bonif.: Aumenta el daño y la curación de los hechizos mágicos y los efectos hasta en 23 p.",
+       "m"
+      ]
+     ]
     }
    ]
   },
@@ -130,97 +767,113 @@
      "slot": "back",
      "item_id": 11812,
      "nombre": "Manteo de la Salamandra de Fuego",
-     "calidad": "RARE"
+     "calidad": "RARE",
+     "lineas": []
     },
     {
      "slot": "chest",
      "item_id": 15064,
      "nombre": "Arnés de oso de guerra",
-     "calidad": "RARE"
+     "calidad": "RARE",
+     "lineas": []
     },
     {
      "slot": "feet",
      "item_id": 18043,
      "nombre": "Botas de minero de carbón",
-     "calidad": "RARE"
+     "calidad": "RARE",
+     "lineas": []
     },
     {
      "slot": "finger 1",
      "item_id": 10795,
      "nombre": "Sortija de garra de draco del jabalí",
-     "calidad": "RARE"
+     "calidad": "RARE",
+     "lineas": []
     },
     {
      "slot": "finger 2",
      "item_id": 11991,
      "nombre": "Anillo de mercurio de la bestia",
-     "calidad": "UNCOMMON"
+     "calidad": "UNCOMMON",
+     "lineas": []
     },
     {
      "slot": "hands",
      "item_id": 15063,
      "nombre": "Guanteletes de demosaurio",
-     "calidad": "RARE"
+     "calidad": "RARE",
+     "lineas": []
     },
     {
      "slot": "head",
      "item_id": 10261,
      "nombre": "Pañuelo de filibustero del bandido",
-     "calidad": "UNCOMMON"
+     "calidad": "UNCOMMON",
+     "lineas": []
     },
     {
      "slot": "legs",
      "item_id": 15065,
      "nombre": "Prendas de lana de oso de guerra",
-     "calidad": "RARE"
+     "calidad": "RARE",
+     "lineas": []
     },
     {
      "slot": "neck",
      "item_id": 12034,
      "nombre": "Collar de mármol del oso",
-     "calidad": "UNCOMMON"
+     "calidad": "UNCOMMON",
+     "lineas": []
     },
     {
      "slot": "ranged",
      "item_id": 263411,
      "nombre": "Ídolo de las mareas cambiantes",
-     "calidad": "UNCOMMON"
+     "calidad": "UNCOMMON",
+     "lineas": []
     },
     {
      "slot": "shoulder",
      "item_id": 13116,
      "nombre": "Bufas de lo oculto",
-     "calidad": "RARE"
+     "calidad": "RARE",
+     "lineas": []
     },
     {
      "slot": "trinket 1",
      "item_id": 10455,
      "nombre": "Esencia encadenada de Eranikus",
-     "calidad": "UNCOMMON"
+     "calidad": "UNCOMMON",
+     "lineas": []
     },
     {
      "slot": "trinket 2",
      "item_id": 1490,
      "nombre": "Talismán guardián",
-     "calidad": "UNCOMMON"
+     "calidad": "UNCOMMON",
+     "lineas": []
     },
     {
      "slot": "waist",
      "item_id": 16713,
      "nombre": "Cinturón Oficioscuro",
-     "calidad": "RARE"
+     "calidad": "RARE",
+     "lineas": []
     },
     {
      "slot": "weapon",
      "item_id": 22208,
      "nombre": "Martillo de piedra de lava",
-     "calidad": "RARE"
+     "calidad": "RARE",
+     "lineas": []
     },
     {
      "slot": "wrist",
      "item_id": 16710,
      "nombre": "Brazales Oficioscuro",
-     "calidad": "RARE"
+     "calidad": "RARE",
+     "lineas": []
     }
    ]
   }
