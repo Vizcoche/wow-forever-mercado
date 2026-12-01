@@ -104,8 +104,9 @@ La línea es el mínimo diario de los últimos 30 días; solo aparecen objetos c
 </table></div>
 
 <h2>Márgenes por receta</h2>
-<p class="nota">Beneficio = precio mínimo del producto menos coste mínimo de reactivos: el escenario
-más favorable. <b>Demanda/día</b> son las unidades que traga el mercado entero; <b>Máx./día</b> es lo
+<p class="nota">Las tres columnas de dinero son <b>por tanda de fabricación</b>, que puede dar varias
+unidades (Cured Rugged Hide da 2 con una sal). Beneficio = ingreso de la tanda menos coste de la tanda,
+con precios mínimos: el escenario más favorable. <b>Demanda/día</b> son las unidades que traga el mercado entero; <b>Máx./día</b> es lo
 que puedes fabricar tú si la receta tiene espera (Mooncloth 95 h, sal refinada 71 h, Arcanite 47 h), y
 <b>oro/día</b> usa el menor de los dos. Sin esa columna, una receta con cooldown aparecía como si
 pudieras producir cientos al día.</p>
@@ -116,7 +117,7 @@ pudieras producir cientos al día.</p>
 </div>
 <div class="box"><table id="recetas">
   <thead><tr><th>Receta</th><th>Profesión</th><th class="num">Skill</th>
-  <th class="num">Coste</th><th class="num">Ingreso</th><th class="num">Beneficio</th>
+  <th class="num">Coste/tanda</th><th class="num">Ingreso/tanda</th><th class="num">Beneficio/tanda</th>
   <th class="num">Margen</th><th class="num">Demanda/día</th><th class="num">CD</th>
   <th class="num">Máx./día</th><th class="num">Oro/día</th></tr></thead>
   <tbody>__MARGENES_FILAS__</tbody>
