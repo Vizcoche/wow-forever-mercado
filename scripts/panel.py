@@ -105,8 +105,10 @@ La línea es el mínimo diario de los últimos 30 días; solo aparecen objetos c
 
 <h2>Márgenes por receta</h2>
 <p class="nota">Beneficio = precio mínimo del producto menos coste mínimo de reactivos: el escenario
-más favorable. La columna <b>oro/día</b> lo multiplica por las unidades que se venden al día, que es
-lo que separa una receta rentable de una que no se mueve.</p>
+más favorable. <b>Demanda/día</b> son las unidades que traga el mercado entero; <b>Máx./día</b> es lo
+que puedes fabricar tú si la receta tiene espera (Mooncloth 95 h, sal refinada 71 h, Arcanite 47 h), y
+<b>oro/día</b> usa el menor de los dos. Sin esa columna, una receta con cooldown aparecía como si
+pudieras producir cientos al día.</p>
 <div class="toolbar">
   <input type="search" id="q" placeholder="filtrar por receta o producto…" aria-label="Filtrar recetas">
   <select id="prof" aria-label="Filtrar por profesión">__PROF_OPCIONES__</select>
@@ -115,7 +117,8 @@ lo que separa una receta rentable de una que no se mueve.</p>
 <div class="box"><table id="recetas">
   <thead><tr><th>Receta</th><th>Profesión</th><th class="num">Skill</th>
   <th class="num">Coste</th><th class="num">Ingreso</th><th class="num">Beneficio</th>
-  <th class="num">Margen</th><th class="num">Ventas/día</th><th class="num">Oro/día</th></tr></thead>
+  <th class="num">Margen</th><th class="num">Demanda/día</th><th class="num">CD</th>
+  <th class="num">Máx./día</th><th class="num">Oro/día</th></tr></thead>
   <tbody>__MARGENES_FILAS__</tbody>
 </table></div>
 
@@ -182,6 +185,12 @@ def num(v):
             return f"{v:,.0f}".replace(",", ".")
         return f"{v:,.1f}".replace(",", ".")
     return f"{int(v):,}".replace(",", ".")
+
+
+def dur(h) -> str:
+    if not h:
+        return "—"
+    return f"{h*60:.0f} min" if h < 1 else f"{h:.0f} h"
 
 
 def barra(pct: float, maximo: float) -> str:
@@ -263,6 +272,8 @@ def main() -> None:
             f'<td class="num {clase}">{oro(m["beneficio"])}</td>'
             f'<td class="num {clase}">{m["margen"]:.0f} %</td>'
             f'<td class="num dim">{num(m.get("ventas_dia"))}</td>'
+            f'<td class="num dim">{dur(m.get("cd_h"))}</td>'
+            f'<td class="num dim">{num(m.get("max_dia"))}</td>'
             f'<td class="num">{oro(m.get("oro_dia"))}</td></tr>')
 
     watch = []

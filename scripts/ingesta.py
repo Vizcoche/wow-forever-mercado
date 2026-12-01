@@ -67,7 +67,15 @@ CREATE TABLE IF NOT EXISTS receta (
     verde       INTEGER,
     gris        INTEGER,
     herramientas TEXT,
-    descripcion TEXT
+    descripcion TEXT,
+    cd_ms       INTEGER
+);
+CREATE TABLE IF NOT EXISTS creador (
+    item_id  INTEGER NOT NULL,
+    spell_id INTEGER NOT NULL,
+    cd_ms    INTEGER,
+    profesion TEXT,
+    PRIMARY KEY (item_id, spell_id)
 );
 CREATE INDEX IF NOT EXISTS idx_receta_crea ON receta (crea);
 CREATE INDEX IF NOT EXISTS idx_receta_prof ON receta (profesion, nivel);
@@ -130,7 +138,7 @@ def main() -> None:
     # objeto/receta/encantamiento se regeneran enteros desde los JSON del cliente:
     # se recrean para que un cambio de columnas no deje el esquema viejo a medias.
     con.executescript("DROP TABLE IF EXISTS objeto; DROP TABLE IF EXISTS receta;"
-                      " DROP TABLE IF EXISTS encantamiento;")
+                      " DROP TABLE IF EXISTS encantamiento; DROP TABLE IF EXISTS creador;")
     con.executescript(ESQUEMA)
 
     items = cargar("items", args.local)
@@ -163,20 +171,22 @@ def main() -> None:
     recetas = [s for s in spells if s.get("skilltype") == "profession" and s.get("creates")]
     con.executemany(
         """INSERT INTO receta (spell_id,nombre,profesion,rango,nivel,crea,cantidad,
-             reactivos_ids,reactivos,origen,coste_entreno,amarillo,verde,gris,herramientas,descripcion)
-           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+             reactivos_ids,reactivos,origen,coste_entreno,amarillo,verde,gris,herramientas,
+             descripcion,cd_ms)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
            ON CONFLICT(spell_id) DO UPDATE SET
              nombre=excluded.nombre, profesion=excluded.profesion, rango=excluded.rango,
              nivel=excluded.nivel, crea=excluded.crea, cantidad=excluded.cantidad,
              reactivos_ids=excluded.reactivos_ids, reactivos=excluded.reactivos,
              origen=excluded.origen, coste_entreno=excluded.coste_entreno,
              amarillo=excluded.amarillo, verde=excluded.verde, gris=excluded.gris,
-             herramientas=excluded.herramientas, descripcion=excluded.descripcion""",
+             herramientas=excluded.herramientas, descripcion=excluded.descripcion,
+             cd_ms=excluded.cd_ms""",
         [(
             s.get("id"), s.get("name"), s.get("skill"), s.get("rank"), s.get("skillrank"),
             s.get("creates"), s.get("yield") or 1, s.get("reagent_ids"), s.get("reagents"),
             s.get("source"), s.get("train_cost"), s.get("yellow"), s.get("green"), s.get("gray"),
-            s.get("tools"), (s.get("description") or "")[:300],
+            s.get("tools"), (s.get("description") or "")[:300], s.get("cooldown_ms") or 0,
         ) for s in recetas],
     )
 
@@ -196,15 +206,23 @@ def main() -> None:
             e.get("source"), e.get("skillrank"), e.get("item"), (e.get("effect") or "")[:300],
         ) for e in ench],
     )
+    # Quién crea cada objeto, con su cooldown: cubre recetas de profesión y también
+    # hechizos de objeto (el Salero que refina sal tiene 71 h de espera).
+    creadores = [(s.get("creates"), s.get("id"), s.get("cooldown_ms") or 0, s.get("skill"))
+                 for s in spells if s.get("creates")]
+    con.executemany("INSERT OR REPLACE INTO creador (item_id, spell_id, cd_ms, profesion)"
+                    " VALUES (?,?,?,?)", creadores)
     con.commit()
 
     print(f"objetos: {len(items)}")
     print(f"recetas con producto: {len(recetas)}")
     print(f"encantamientos: {len(ench)}")
+    print(f"hechizos que crean algo: {len(creadores)}")
     for q, t in [
         ("SELECT COUNT(*) FROM objeto", "objeto"),
         ("SELECT COUNT(*) FROM receta", "receta"),
         ("SELECT COUNT(*) FROM encantamiento", "encantamiento"),
+        ("SELECT COUNT(*) FROM creador WHERE cd_ms > 0", "creador con cooldown"),
     ]:
         print(f"  {t}: {con.execute(q).fetchone()[0]}")
 

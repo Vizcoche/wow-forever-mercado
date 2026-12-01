@@ -99,12 +99,27 @@ def cestas(con: sqlite3.Connection, cfg: dict, precios: dict, dias: dict,
     return salida
 
 
+def cooldowns_por_objeto(con: sqlite3.Connection) -> dict[int, int]:
+    """Cooldown de creación de cada objeto, en segundos.
+
+    Si algo se puede crear por una vía sin espera, el objeto no tiene límite.
+    """
+    acumulado: dict[int, set] = {}
+    for item_id, cd in con.execute("SELECT item_id, cd_ms FROM creador"):
+        acumulado.setdefault(item_id, set()).add(cd or 0)
+    salida = {}
+    for item_id, cds in acumulado.items():
+        salida[item_id] = 0 if 0 in cds else int(min(cds) / 1000)
+    return salida
+
+
 def margenes(con: sqlite3.Connection, precios: dict, ventas: dict, minimo: int = 8) -> list[dict]:
     salida = []
-    for spell_id, nombre, prof, nivel, crea, cant, rids in con.execute(
-            "SELECT spell_id, nombre, profesion, nivel, crea, cantidad, reactivos_ids"
+    cd_objeto = cooldowns_por_objeto(con)
+    for spell_id, nombre, prof, nivel, crea, cant, rids, cd_receta in con.execute(
+            "SELECT spell_id, nombre, profesion, nivel, crea, cantidad, reactivos_ids, cd_ms"
             " FROM receta WHERE reactivos_ids != '' AND crea > 0"):
-        coste, completo = 0, True
+        coste, completo, ids_reactivos = 0, True, []
         for trozo in (rids or "").split(","):
             if ":" not in trozo:
                 continue
@@ -118,6 +133,7 @@ def margenes(con: sqlite3.Connection, precios: dict, ventas: dict, minimo: int =
                 completo = False
                 break
             coste += p["low"] * max(q, 1)
+            ids_reactivos.append(iid)
         if not completo:
             continue
         prod = precios.get(crea)
@@ -135,6 +151,12 @@ def margenes(con: sqlite3.Connection, precios: dict, ventas: dict, minimo: int =
         beneficio = ingreso - coste
         if beneficio < 100:          # menos de 1 plata por unidad no es un negocio
             continue
+        # Espera efectiva: la de la receta y la de sus reactivos (el Salero que refina
+        # sal son 71 h), quedándose con la más restrictiva.
+        cd_espera = max([int((cd_receta or 0) / 1000)]
+                        + [cd_objeto.get(r, 0) for r in ids_reactivos])
+        max_dia = (86400 / cd_espera) if cd_espera > 0 else None
+        unidades_dia = min(vend, max_dia) if (vend and max_dia) else vend
         salida.append({
             "spell_id": spell_id, "receta": nombre, "profesion": prof, "skill": nivel,
             "item_id": crea, "producto": prod_row[0] if prod_row else str(crea),
@@ -142,7 +164,10 @@ def margenes(con: sqlite3.Connection, precios: dict, ventas: dict, minimo: int =
             "margen": round(beneficio / ingreso * 100, 1) if ingreso else 0,
             "unidades": prod["qty"], "subastas": prod["auctions"],
             "ventas_dia": vend,
-            "oro_dia": round(beneficio * vend) if vend else None,
+            "cd_h": round(cd_espera / 3600, 1) if cd_espera else None,
+            "max_dia": round(max_dia, 2) if max_dia else None,
+            "unidades_dia": round(unidades_dia, 1) if unidades_dia else None,
+            "oro_dia": round(beneficio * unidades_dia) if unidades_dia else None,
         })
     # una fila por producto: dos recetas del mismo objeto compiten entre sí
     vistos, unicos = set(), []
