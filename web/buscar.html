@@ -184,7 +184,7 @@ async function buscar(){
     if(d.error||!d.equipment){throw new Error(d.error||"No se encontró a «"+raw+"». Revisa el nombre y las tildes.");}
     pj=d;
     $("#estado").innerHTML="";
-    preselecciona(d);
+    specActual=escogeSpec(d);
     cargarSpecs();
     pintar();
   }catch(e){
@@ -193,13 +193,19 @@ async function buscar(){
     err.style.display="block";
   }
 }
-function preselecciona(d){
-  const cls=String((d.char&&d.char.cls&&d.char.cls.name)||"").toLowerCase();
-  const trys=(d.talents||[]).slice().sort((a,b)=>(b.points||0)-(a.points||0));
-  let slug=null;
-  for(const t of trys){const key=String(t.tree||"").toLowerCase();if(ARBOL[key]){slug=ARBOL[key];break;}}
-  if(!slug){const prim=BIS.specs.find(s=>s.clase===cls);if(prim)slug=prim.slug;}
-  if(slug)specActual=slug;
+function escogeSpec(d){
+  const ck=d&&d.char&&d.char.cls?claseKey(d.char.cls.name):null;
+  const lista=ck?BIS.specs.filter(s=>s.clase===ck):BIS.specs.slice();
+  if(!lista.length)return null;
+  // default robusto: la spec cuya lista BiS coincide con más piezas equipadas
+  const ids=(d&&d.equipment||[]).map(e=>({id:e.id,slot:MAPA[e.slot]})).filter(x=>x.slot);
+  let mejor=null,mejorScore=-1;
+  for(const s of lista){
+    let score=0;
+    for(const x of ids){for(const sl of familia(x.slot)){if((s.items[sl]||[]).some(o=>o.id===x.id)){score++;break;}}}
+    if(score>mejorScore){mejorScore=score;mejor=s.slug;}
+  }
+  return mejor||lista[0].slug;
 }
 
 // ---- pintado ----
