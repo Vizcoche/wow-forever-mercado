@@ -229,7 +229,7 @@ cliente (Everlook/ForeverDB) no tienen esa restricción.
 | 2. Datos del cliente | ✅ | `scripts/ingesta.py` → 23.033 objetos, 2.143 recetas, 551 encantamientos |
 | 3. BiS + wiki | ✅ | `scripts/bis.py` + `scripts/wiki_gen.py` → 30 specs, 10.067 filas, `wiki/specs/*.md` |
 | 4. Ficha de personaje (doble spec) | ✅ | `scripts/personaje.py` → **una captura por spec** (la armería solo publica el equipo de la spec activa y el equipo cambia al cambiar de spec) |
-| 5. Derivados + panel HTML oscuro | ✅ | `scripts/analisis.py` → `data/analisis.json`; `scripts/panel.py` → `panel/panel.html` (42 KB, un fichero, sin CDN) |
+| 5. Derivados + panel HTML oscuro | ✅ | `scripts/analisis.py` → `data/analisis.json`; `scripts/panel.py` → `panel/panel.html`. Cestas por raid en `config/cesta_raids.json`; liquidez (ventas/día) desde Everlook `/sales` |
 | 6. Cron | pendiente | decidir tarea programada local o GitHub Actions |
 
 Para retomar:

@@ -1,0 +1,45 @@
+{
+  "_nota": "Cestas de consumibles por raid. Se resuelven por nombre exacto contra la tabla objeto; lo que no exista se marca como tal en el panel. Solo la resistencia al fuego de Onyxia esta confirmada por Blizzard; el resto es cesta generica y se etiqueta asi.",
+  "raids": {
+    "onyxia": {
+      "titulo": "Onyxia's Lair — 40 · 9 dic",
+      "nota": "Confirmado por Blizzard: hay que ir con resistencia al fuego preparada, la pelea tiene tres fases de dano de fuego.",
+      "grupos": {
+        "Resistencia al fuego": ["Greater Fire Protection Potion", "Fire Protection Potion",
+                                 "Elixir of Greater Firepower", "Elixir of Firepower"],
+        "Frascos": ["Flask of the Titans", "Flask of Supreme Power", "Flask of Chromatic Resistance"],
+        "Pociones": ["Major Healing Potion", "Major Mana Potion", "Mighty Rage Potion",
+                     "Free Action Potion"],
+        "Sustento": ["Nightfin Soup", "Grilled Squid", "Runn Tum Tuber Surprise",
+                     "Heavy Runecloth Bandage"]
+      }
+    },
+    "hyjal": {
+      "titulo": "Hyjal Summit — 20 · 9 dic",
+      "nota": "Trece jefes, sin tipos de dano publicados. Cesta generica: frascos, elixires, potis y sustento.",
+      "grupos": {
+        "Frascos": ["Flask of the Titans", "Flask of Supreme Power", "Flask of Distilled Wisdom",
+                    "Flask of Chromatic Resistance"],
+        "Elixires de dano": ["Elixir of the Mongoose", "Greater Arcane Elixir",
+                             "Elixir of the Sages", "Elixir of Shadow Power"],
+        "Elixires defensivos": ["Elixir of Fortitude", "Elixir of Defense"],
+        "Pociones": ["Major Healing Potion", "Major Mana Potion", "Mighty Rage Potion",
+                     "Limited Invulnerability Potion"],
+        "Sustento": ["Nightfin Soup", "Grilled Squid", "Dirge's Kickin' Chimaerok Chops",
+                     "Heavy Runecloth Bandage"],
+        "Aplicables": ["Brilliant Wizard Oil", "Brilliant Mana Oil",
+                       "Elemental Sharpening Stone", "Dense Sharpening Stone"]
+      }
+    },
+    "barrow-deeps": {
+      "titulo": "The Barrow Deeps — 10 · 9 dic",
+      "nota": "Raid de 10: menos gente, mismo gasto por cabeza. Cesta minima de progresion.",
+      "grupos": {
+        "Frascos": ["Flask of the Titans", "Flask of Supreme Power"],
+        "Pociones": ["Major Healing Potion", "Major Mana Potion", "Free Action Potion"],
+        "Sustento": ["Nightfin Soup", "Grilled Squid", "Heavy Runecloth Bandage"],
+        "Aplicables": ["Brilliant Wizard Oil", "Elemental Sharpening Stone"]
+      }
+    }
+  }
+}
