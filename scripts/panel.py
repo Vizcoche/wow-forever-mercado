@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import time
 from pathlib import Path
 
@@ -27,7 +28,7 @@ ESTILO = """
   * { box-sizing: border-box; }
   html, body { margin:0; background:var(--bg); color:var(--ink); }
   body { font:15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
-         padding:28px 32px 64px; max-width:1180px; }
+         padding:28px 32px 64px; max-width:1340px; }
   header { display:flex; align-items:baseline; gap:18px; flex-wrap:wrap;
            border-bottom:1px solid var(--line); padding-bottom:14px; }
   h1 { font-size:19px; font-weight:600; margin:0; letter-spacing:.01em; }
@@ -42,16 +43,17 @@ ESTILO = """
   .kpi span { display:block; font-size:12px; color:var(--muted); }
   .kpi b { font-family:var(--mono); font-size:22px; font-weight:500; font-variant-numeric:tabular-nums; }
   .kpi i { font-style:normal; font-size:12px; color:var(--dim); margin-left:4px; }
-  table { width:100%; border-collapse:collapse; font-size:14px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
   th { text-align:left; font-weight:500; color:var(--muted); font-size:12px;
        text-transform:uppercase; letter-spacing:.06em; padding:6px 10px;
        border-bottom:1px solid var(--line); white-space:nowrap; }
-  td { padding:6px 10px; border-bottom:1px solid #171b21; }
+  td { padding:5px 8px; border-bottom:1px solid #171b21; }
   tbody tr:hover td { background:#14181e; }
   .num { font-family:var(--mono); font-variant-numeric:tabular-nums; text-align:right; white-space:nowrap; }
   .dim { color:var(--dim); }
   .up { color:var(--up); }
   .down { color:var(--down); }
+  td.receta { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:340px; }
   .group td { background:var(--panel-2); color:var(--accent); font-size:12px;
               text-transform:uppercase; letter-spacing:.07em; padding:8px 10px; }
   .bar { display:inline-block; height:8px; vertical-align:middle; background:currentColor;
@@ -105,9 +107,9 @@ La línea es el mínimo diario de los últimos 30 días; solo aparecen objetos c
 
 <h2>Márgenes por receta</h2>
 <p class="nota">Todo el dinero es <b>por tanda de fabricación</b>, que puede dar varias unidades
-(Cured Rugged Hide da 2 con una sal). <b>Coste cadena</b> es fabricando tú lo que se puede fabricar
-(la sal refinada con el Salero, las barras con el mineral); <b>Si compras</b> es comprando cada reactivo
-en la casa; <b>Ahorro</b> es la diferencia. Beneficio usa el coste de cadena y precios mínimos: el
+(Cured Rugged Hide da 2 con una sal). <b>Coste</b> es fabricando tú lo que se puede fabricar
+(la sal refinada con el Salero, las barras con el mineral) — el coste comprando cada reactivo aparece
+al pasar el ratón por encima —; <b>Ahorro</b> es lo que te ahorras frente a comprarlo. Beneficio usa el coste de cadena y precios mínimos: el
 escenario más favorable. <b>Demanda/día</b> son las unidades que traga el mercado entero; <b>Máx./día</b> es lo
 que puedes fabricar tú si la receta tiene espera (Mooncloth 95 h, sal refinada 71 h, Arcanite 47 h), y
 <b>oro/día</b> usa el menor de los dos. Sin esa columna, una receta con cooldown aparecía como si
@@ -119,10 +121,10 @@ pudieras producir cientos al día.</p>
 </div>
 <div class="box"><table id="recetas">
   <thead><tr><th>Receta</th><th>Profesión</th><th class="num">Skill</th>
-  <th class="num">Coste cadena</th><th class="num">Si compras</th><th class="num">Ahorro</th>
-  <th class="num">Ingreso/tanda</th><th class="num">Beneficio/tanda</th>
-  <th class="num">Margen</th><th class="num">Demanda/día</th><th class="num">CD</th>
-  <th class="num">Máx./día</th><th class="num">Oro/día</th></tr></thead>
+  <th class="num">Coste</th><th class="num">Ahorro</th>
+  <th class="num">Ingreso</th><th class="num">Beneficio</th>
+  <th class="num">Margen</th><th class="num">Demanda</th><th class="num">CD</th>
+  <th class="num">Máx.</th><th class="num">Oro/día</th></tr></thead>
   <tbody>__MARGENES_FILAS__</tbody>
 </table></div>
 
@@ -185,10 +187,21 @@ def num(v):
     if v is None:
         return "—"
     if isinstance(v, float):
-        if abs(v) >= 100:
+        if abs(v) >= 100 or abs(v - round(v)) < 0.05:
             return f"{v:,.0f}".replace(",", ".")
         return f"{v:,.1f}".replace(",", ".")
     return f"{int(v):,}".replace(",", ".")
+
+
+PREFIJO = re.compile(r"^(Recipe|Pattern|Plans|Formula|Schematic|Enchanting Formula):\s*", re.I)
+
+
+def celda_receta(receta: str, producto: str) -> str:
+    """Una sola vez el nombre cuando la receta y el producto se llaman igual."""
+    base = PREFIJO.sub("", receta).strip()
+    if base.lower() == (producto or "").strip().lower():
+        return f'<td class="receta">{producto}</td>'
+    return f'<td class="receta">{base}<span class="dim"> → {producto}</span></td>'
 
 
 def dur(h) -> str:
@@ -268,11 +281,10 @@ def main() -> None:
         clase = "up" if m["beneficio"] > 0 else "down"
         margenes.append(
             f'<tr data-buscar="{(m["receta"] + " " + m["producto"]).lower()}" data-prof="{m["profesion"]}">'
-            f'<td>{m["receta"]}<span class="dim"> → {m["producto"]}</span></td>'
+            f'{celda_receta(m["receta"], m["producto"])}'
             f'<td class="dim">{m["profesion"]}</td>'
             f'<td class="num dim">{m["skill"]}</td>'
-            f'<td class="num">{oro(m["coste"])}</td>'
-            f'<td class="num dim">{oro(m.get("coste_mercado"))}</td>'
+            f'<td class="num" title="Comprando todo: {oro(m.get("coste_mercado"))}">{oro(m["coste"])}</td>'
             f'<td class="num {"up" if (m.get("ahorro") or 0) > 0 else "dim"}">'
             f'{oro(m.get("ahorro")) if (m.get("ahorro") or 0) > 0 else "—"}</td>'
             f'<td class="num">{oro(m["ingreso"])}</td>'
