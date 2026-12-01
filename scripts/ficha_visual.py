@@ -105,6 +105,29 @@ def data_uri(url: str, nombre: str, mime: str) -> str:
 
 
 CACHE_ES = RAIZ / "config" / "nombres_es.json"
+FUENTES = RAIZ / "config" / "fuentes.json"
+SEP = "\x1f"
+
+# Enlaces de la fuente (resueltos por fuentes.py): quest/npc de Wowhead por fuente_tipo/fuente.
+def cargar_fuentes() -> dict:
+    if FUENTES.exists():
+        return json.loads(FUENTES.read_text(encoding="utf-8"))
+    return {}
+
+BIND = {"bop": "Se liga al recogerlo", "boe": "Se liga al equiparlo",
+        "bou": "Se liga al usarlo"}
+STAT_PRI = {"strength": "Fuerza", "agility": "Agilidad", "stamina": "Aguante",
+            "intellect": "Intelecto", "spirit": "Espíritu"}
+STAT_RES = {"shadow_resistance": "Resistencia a las Sombras",
+            "fire_resistance": "Resistencia al Fuego",
+            "nature_resistance": "Resistencia a la Naturaleza",
+            "frost_resistance": "Resistencia a la Escarcha",
+            "arcane_resistance": "Resistencia a lo Arcano",
+            "holy_resistance": "Resistencia a lo Sagrado"}
+STAT_SEC = {"crit": "Golpe crítico", "hit": "Golpe", "spell_power": "Poder con hechizos",
+            "haste": "Celeridad", "attack_power": "Poder de ataque",
+            "healing": "Mayor sanación", "spirit": "Espíritu"}
+ESPECIAL = {"armor": "Armadura"}
 
 # Traducción de las frases que repite el cliente en inglés (Everlook solo sirve enUS).
 FRASES = [("Binds when picked up", "Se liga al recogerlo"),
@@ -191,6 +214,55 @@ def sin_acentos(texto: str) -> str:
                    if unicodedata.category(c) != "Mn")
 
 
+def stats_lineas(o: dict) -> list[str]:
+    """Líneas de características para el tooltip de una opción BiS, desde
+    bis_item.stats (incluye el sufijo). En castellano."""
+    try:
+        st = json.loads(o["stats"]) if o.get("stats") else {}
+    except Exception:
+        st = {}
+    lineas = []
+    for k, v in (st.get("special_stats") or {}).items():
+        if k in ESPECIAL:
+            lineas.append(f"+{v:g} {ESPECIAL[k]}")
+    for k, v in (st.get("primary_stats") or {}).items():
+        if k in STAT_RES:
+            lineas.append(f"+{v:g} {STAT_RES[k]}")
+        elif k in STAT_PRI:
+            lineas.append(f"+{v:g} {STAT_PRI[k]}")
+    for k, v in (st.get("secondary_stats") or {}).items():
+        if k in STAT_SEC:
+            lineas.append(f"+{v:g} {STAT_SEC[k]}")
+    return lineas
+
+
+def tooltip_item(o: dict, nombre_html: str) -> str:
+    """Tooltip (hover) de una fila BiS: nombre coloreado + estadísticas + meta."""
+    color = COLOR.get((o["rareza"] or "common").lower(), "#fff")
+    cuerpo = "".join(f'<div class="tline">{l}</div>' for l in stats_lineas(o))
+    meta = ""
+    if o.get("bind"):
+        bind = BIND.get(o["bind"], o["bind"])
+        meta += f'<div class="tmeta">{html.escape(str(bind))}</div>'
+    if o.get("ilvl"):
+        meta += f'<div class="tmeta">Nivel de objeto {o["ilvl"]}</div>'
+    if o.get("conjunto") and o["conjunto"] not in (None, "", "None"):
+        meta += f'<div class="tmeta">Conjunto: {html.escape(str(o["conjunto"]))}</div>'
+    return (f'<span class="tip"><span class="tname" style="color:{color}">'
+            f'{nombre_html}</span>{cuerpo}{meta}</span>')
+
+
+def fuente_celda(o: dict, link) -> str:
+    """Columna «Dónde»: categoría (dim) + enlace a su sección de Wowhead cuando la hay."""
+    cat = o.get("fuente_label") or "?"
+    if link and link.get("href"):
+        texto = (o.get("fuente") or "").strip() or cat
+        return (f'<span class="dim">{html.escape(cat)}</span>'
+                f'<a class="dlink" target="_blank" rel="noopener" '
+                f'href="{html.escape(link["href"])}">{html.escape(texto)}</a>')
+    return f'<span class="dim">{html.escape(cat)}</span>'
+
+
 CSS = """
 :root{--bg:#08090b;--panel:#111418;--panel2:#171c22;--line:#252c36;--ink:#e7eaee;
       --muted:#8b95a3;--dim:#5b6472;--accent:#d7a13b;
@@ -249,6 +321,12 @@ tr.mio td{background:#141d18}
 .num{font-family:var(--mono);text-align:right;white-space:nowrap}
 .dim{color:var(--dim)}
 .box{border:1px solid var(--line);background:var(--panel);border-radius:3px;padding:10px 12px}
+.ctip{position:relative;display:inline-block;cursor:help}
+.ctip:hover>.tip{display:block}
+.tip .tmeta{color:#9aa4b0;font-size:11.5px;margin-top:3px;border-top:1px solid #232b35;padding-top:5px}
+.donde .dim{display:block;font-size:11.5px;color:var(--dim);margin-bottom:1px}
+a.dlink{color:var(--accent);text-decoration:none;border-bottom:1px dotted var(--accent)}
+a.dlink:hover{color:#e6bd5c;text-decoration:underline}
 footer{margin-top:30px;border-top:1px solid var(--line);padding-top:12px;color:var(--dim);font-size:12px}
 """
 
@@ -288,11 +366,19 @@ def precios_y_bis(spec: str) -> tuple[dict, dict]:
         filas = []
         for o in con.execute("SELECT item_id, item_nombre FROM bis WHERE slug=? AND tipo='pre-raid'"
                              " AND slot=? ORDER BY orden", (spec, slot)):
-            it = con.execute("SELECT fuente_tipo, fuente, rareza FROM bis_item WHERE slug=? AND item_id=?",
+            it = con.execute("SELECT fuente_tipo, fuente, rareza, stats, bind, ilvl, conjunto"
+                             " FROM bis_item WHERE slug=? AND item_id=?",
                              (spec, o["item_id"])).fetchone()
-            filas.append({"item_id": o["item_id"], "nombre": o["item_nombre"],
-                          "fuente": fuente(it), "precio": precios.get(o["item_id"]),
-                          "rareza": (it["rareza"] if it and it["rareza"] else "common")})
+            fila = {"item_id": o["item_id"], "nombre": o["item_nombre"],
+                    "precio": precios.get(o["item_id"]), "rareza": "common"}
+            if it:
+                fila.update({"fuente_tipo": it["fuente_tipo"], "fuente": it["fuente"],
+                             "rareza": it["rareza"] or "common", "stats": it["stats"],
+                             "bind": it["bind"], "ilvl": it["ilvl"],
+                             "conjunto": it["conjunto"], "fuente_label": fuente(it)})
+            else:
+                fila["fuente_label"] = "?"
+            filas.append(fila)
         opciones[slot] = filas
     return precios, opciones
 
@@ -335,6 +421,7 @@ def main() -> None:
     d = cargar_datos()
     pj = d["pj"]
     equipos = {s["spec"]: {e["slot"]: e for e in s["equipo"]} for s in d["specs"]}
+    fuentes = cargar_fuentes()
 
     tabs, bloques, detalles = [], [], []
     for i, s in enumerate(d["specs"]):
@@ -380,10 +467,13 @@ def main() -> None:
             for n, o in enumerate(opciones.get(slot, []), start=1):
                 e = eq.get(slot)
                 mio = ' class="mio"' if e and e["item_id"] == o["item_id"] else ""
+                color = COLOR.get((o["rareza"] or "common").lower(), "#fff")
+                nombre = html.escape(nombre_es(o["item_id"], o["nombre"] or ""))
+                tip_item = tooltip_item(o, nombre) if o.get("stats") else ""
+                link = fuentes.get(f"{o.get('fuente_tipo') or ''}{SEP}{o.get('fuente') or ''}")
                 filas.append(f'<tr{mio}><td class="num dim">{n}</td>'
-                             f'<td style="color:{COLOR.get((o["rareza"] or "common").lower(), "#fff")}">'
-                             f'{html.escape(nombre_es(o["item_id"], o["nombre"] or ""))}</td>'
-                             f'<td class="dim">{html.escape(o["fuente"])}</td>'
+                             f'<td><span class="ctip" style="color:{color}">{nombre}{tip_item}</span></td>'
+                             f'<td class="donde">{fuente_celda(o, link)}</td>'
                              f'<td class="num dim">{oro(o["precio"])}</td></tr>')
             detalles.append(
                 f'<div class="detalle box" id="det-{spec}-{slot.replace(" ", "_")}">'

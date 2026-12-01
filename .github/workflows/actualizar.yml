@@ -39,6 +39,9 @@ jobs:
       - name: Listas BiS
         run: python scripts/bis.py
 
+      - name: Enlaces a la fuente de cada BiS (Wowhead)
+        run: python scripts/fuentes.py
+
       - name: Wiki
         run: python scripts/wiki_gen.py
 
