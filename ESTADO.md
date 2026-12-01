@@ -1,6 +1,6 @@
 # ESTADO DEL PROYECTO — leer esto primero si retomas en otra sesión
 
-Última actualización: 1-dic-2026, madrugada.
+Última actualización: 1-dic-2026, por la noche.
 
 Proyecto: seguimiento de mercado de **WoW Forever** (EU · Alianza · reino Normal, casa `111` /
 `EU-B111-Alliance`) más una **ficha visual del personaje** tipo armería. Todo en castellano.
@@ -15,6 +15,8 @@ Proyecto: seguimiento de mercado de **WoW Forever** (EU · Alianza · reino Norm
 | Repo (público) | `github.com/Vizcoche/wow-forever-mercado` |
 | Panel de mercado | https://vizcoche.github.io/wow-forever-mercado/ |
 | Ficha del personaje | https://vizcoche.github.io/wow-forever-mercado/ficha.html |
+| Página de la guild | https://vizcoche.github.io/wow-forever-mercado/web/buscar.html |
+| Worker armería (guild) | https://wowforever-armory.wowmercado.workers.dev/pj?nombre=<slug> |
 | Alertas | Issues del repo (una por día si hay movimientos) |
 | Base de datos | `data/mercado.db` (no versionada, se regenera) |
 | Crudos | `data/raw/` (items.json, spells.json, bis/, iconos/, items_json/) |
@@ -29,9 +31,11 @@ Documentación previa: `RESUMEN.md` (decisiones y fases), `docs/01-fuentes-y-met
 | `scripts/colector.py` | Baja el `/compact` de una casa (3,4 MB) con ETag → tablas `precio`, `dia`, `casa` | diario en Actions |
 | `scripts/ingesta.py` | 23.033 objetos, 2.143 recetas con CD, 551 encantamientos, tabla `creador` | diario |
 | `scripts/bis.py` | 30 specs de wowtbc.gg → `bis`, `bis_item`, `bis_cap`, `bis_encant` | diario (cachea en `data/raw/bis/`) |
+| `scripts/fuentes.py` | fuente de cada BiS → enlace Wowhead (quest/npc) en `config/fuentes.json` | diario |
 | `scripts/wiki_gen.py` | 30 páginas markdown en `wiki/specs/` | diario |
 | `scripts/analisis.py` | márgenes con CD y coste de cadena, cestas por raid, seguimiento, movers → `data/analisis.json` | diario |
 | `scripts/panel.py` | panel HTML oscuro autocontenido | diario |
+| `scripts/exportar_web.py` | `web/bis.json` (30 specs) + `web/precios.json` para la página de la guild | diario |
 | `scripts/alertas.py` | reglas de subida/bajada → `alertas.md` + issue | diario |
 | `scripts/personaje.py` | captura equipo por spec, compara con BiS, exporta `config/personajes.json` | manual |
 | `scripts/ficha_visual.py` | ficha tipo armería (HTML autocontenido con iconos y render) | manual + diario |
@@ -77,12 +81,14 @@ Corre todo, publica panel y ficha en Pages, sube artefacto y abre issue de alert
   Pendiente: `Guardar-tanque.bat` estando en tanque y fuera del juego.
 - `config/personajes.json` es la fuente de la web; `config/renderes/<spec>.jpg` son los renders
   reducidos con Pillow (los PNG no se versionan).
+- La ficha (`ficha.html`) enlaza la columna **«Dónde»** de cada opción BiS a su sección de Wowhead
+  (quest/jefe/mazmorra) y muestra el **tooltip de características** de cada opción al pasar el ratón
+  (desde `bis_item.stats`, en castellano). Lo hacen `fuentes.py` (`config/fuentes.json`) + `ficha_visual.py`.
 
 ## 5. Decisiones abiertas
 
-1. **Ficha para toda la guild — DECIDIDO: opción B (Cloudflare Worker).** El usuario la eligió el
-   1-dic: quiere que cualquiera de la guild consulte su personaje en vivo, no solo una lista cerrada.
-   Plan detallado en la sección 8.
+1. **Ficha para toda la guild — HECHO y operativa (1-dic, noche).** Plan decidido (opción B,
+   Cloudflare Worker) y ejecutado: Worker + `web/buscar.html` en producción. Resumen en la sección 8.
 2. **Validar la cesta de Hyjal** cuando la raid abra el 9-dic.
 3. **Cliente OAuth de Blizzard** cuando llegue el móvil nuevo (sábado 5-dic): da fuente propia,
    nombres en castellano también para objetos custom y fin del "todo depende de Everlook".
@@ -109,65 +115,30 @@ gh workflow run actualizar.yml
 
 Skill relacionada con todo esto: **`wow-forever-market-data`** (fuentes, límites medidos, trampas).
 
-## 8. Plan Cloudflare (siguiente sesión, decidido)
+## 8. Página de la guild — HECHO y operativa (1-dic, noche)
 
-Objetivo: que **cualquier miembro de la guild** abra una página, escriba su nombre y apellido y vea su
-equipo contra la lista BiS de la spec que elija. Sin guardar histórico de nadie.
+**En producción** (cuenta Cloudflare registrada con Google, plan gratis, sin tarjeta):
 
-**Modelo de uso (confirmado por el usuario)**
+- Worker: `https://wowforever-armory.wowmercado.workers.dev/pj?nombre=<slug>`
+- Página: https://vizcoche.github.io/wow-forever-mercado/web/buscar.html (enlaces desde panel y ficha.html)
 
-1. Buscas por **nombre y apellido**, sin registro ni nada guardado.
-2. El **selector de spec de arriba** decide contra qué lista BiS se contrasta; no cambia el equipo
-   mostrado, porque la armería solo tiene una foto: la de la spec que llevabas puesta al desconectar.
-3. Para ver el equipo de tanque: te lo pones en el juego, **desconectas** y recargas la búsqueda.
-   El selector sigue en *Feral tanque* y los puestos se recalculan contra esa lista.
+**Modelo de uso:** búsqueda por nombre y apellido sin registro; el selector de spec se **restringe a la
+clase del personaje** buscado; decides contra qué lista BiS contrastas y no cambia el equipo mostrado
+(la armería solo tiene la foto de la spec activa al desconectar). Nada se guarda; `noindex`.
 
-Ventaja: cero almacenamiento, cero datos que envejecen, cero mantenimiento de fichas ajenas.
-Consecuencia a decir en la página: si buscas con el equipo de dps y eliges *tanque*, verás tus piezas
-marcadas como "fuera" — es correcto y además te dice qué te falta.
+**Mantenimiento (clave)**
+- El Worker pide SIEMPRE `&refresh=1` (foreverspec cachea 10 min y devuelve el equipo viejo). Caché
+  Worker 60 s. CORS abierto solo para `vizcoche.github.io`; rechaza todo lo que no sea `/pj`.
+- Spec por defecto se deduce con **«la lista BiS con más piezas equipadas»** (multiclase, sin mapa de
+  nombres de árboles en español). Anillos/abalorios **cuentan igual en hueco 1 y 2** (unión de la
+  familia): las listas `trinket 1` y `trinket 2` son distintas (ej. *Ojo de la bestia* es el #1 de
+  `trinket 2`). Bug típico: marcar «fuera» algo válido por mirar solo el hueco de esa lista.
+- Despliegue: `cd worker && npx wrangler deploy` (replica con `npx --yes wrangler@latest`). Cuenta:
+  `dr.pelotagorda@gmail.com` · ID `03107600f5503013d2e0e7757f8948f9` · subdominio `wowmercado.workers.dev`
+  ya registrado. Skill **`cloudflare-workers`**: flujo de login sin autoabrir navegador, registro del
+  subdominio, propagación TLS tras crearlo y el bug del `Response`→1101 en la caché.
+- La web **no depende de la BD local ni de git**: todo lo genera CI en cada run (`data/` está
+  gitignored). La BD local solo sirve para previsualizar/desarrollar (`Ficha.bat`, probar scripts).
 
-Detalle técnico que no se puede olvidar: el Worker debe pedir siempre con **`&refresh=1`**, porque
-foreverspec cachea 10 minutos y devuelve el equipo viejo; y el perfil de Blizzard tarda un par de
-minutos en regenerarse tras desconectar. La caché del Worker se queda en 60 s.
-
-**Reparto de trabajo**
-
-- El usuario (3 minutos): crear cuenta en `dash.cloudflare.com` (correo y contraseña, sin tarjeta para
-  el plan gratis de Workers) y **aprobar el login** cuando el agente lance `wrangler login`.
-- El agente: instalar `wrangler`, escribir y desplegar el Worker, conectarlo a la página y probarlo.
-
-**Entorno verificado**: Node v24.19.0, npm 11.17.0 y npx disponibles en el PATH.
-
-**Arquitectura**
-
-```
-navegador  →  https://<worker>.workers.dev/pj?nombre=<slug>&locale=es
-                 └─ Worker: fetch a foreverspec.com (sin problema de CORS desde el servidor)
-                    + Cache API 60 s + `Access-Control-Allow-Origin: *`
-             ←  JSON de la armería intacto
-página estática (Pages) → lee ese JSON y pinta el muñeco con las listas BiS publicadas
-```
-
-**Piezas a crear**
-
-1. `worker/wrangler.toml` + `worker/index.js`: proxy con lista blanca de host, caché de 60 s, CORS
-   abierto solo para `vizcoche.github.io`, y rechazo de cualquier ruta que no sea `/pj`.
-2. Exportar desde el workflow lo que la página necesita para pintar sin base de datos:
-   `web/bis.json` (30 specs, orden de slots) y `web/precios.json` (último mínimo por objeto).
-   Se generan con un script nuevo a partir de `bis`/`bis_item` y de `precio_ultimo`.
-3. `web/buscar.html`: buscador nombre+apellido, selector de spec (30), muñeco reutilizando el CSS y el
-   JS de `ficha_visual.py` (mismo lenguaje visual), aviso de que el equipo mostrado es el de la spec
-   activa al desconectar.
-4. Enlace desde el panel y desde `ficha.html`; `noindex` en todas las páginas de personajes.
-
-**Reglas que no se rompen**
-
-- No se guarda nada de nadie: la página es efímera y el Worker solo cachea 60 s.
-- Atribución visible a Blizzard y a Everlook.
-- Si el Worker cae, la página debe decirlo y no inventar datos; la ficha propia (`ficha.html`) sigue
-  funcionando porque se genera en CI.
-
-**Criterio de aceptación**
-
-Desde el móvil, en la URL pública, buscar `vizcoché ojosdeweber`, cambiar entre *Feral tanque* y
-*Feral dps*, ver el muñeco con iconos, tooltips en castellano y el puesto BiS de cada pieza.
+**Lo pendiente NO es de la guild:** validar la cesta de Hyjal (raid abre el 9-dic) y el cliente OAuth
+de Blizzard (móvil nuevo el sábado 5-dic).
