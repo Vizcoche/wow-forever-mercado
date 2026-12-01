@@ -113,13 +113,61 @@ def cooldowns_por_objeto(con: sqlite3.Connection) -> dict[int, int]:
     return salida
 
 
+def coste_elaborado(con: sqlite3.Connection, precios: dict, profundidad: int = 3):
+    """Coste mínimo de una unidad: comprarla o fabricarla, eslabón a eslabón.
+
+    Si el jugador puede hacer el intermedio (la sal refinada la hace él mismo con
+    el Salero), su margen también es suyo. Comparar con el precio de mercado del
+    intermedio infravalora la cadena.
+    """
+    # Cualquier forma de crear el objeto cuenta, también los hechizos de objeto
+    # (el Salero que refina la sal no es una receta de profesión).
+    fabricable: dict[int, list] = {}
+    for crea, cant, rids in con.execute(
+            "SELECT item_id, cantidad, reactivos_ids FROM creador WHERE reactivos_ids != ''"):
+        fabricable.setdefault(crea, []).append((cant or 1, rids))
+    memo: dict[int, float | None] = {}
+
+    def coste(iid: int, nivel: int = 0):
+        if iid in memo:
+            return memo[iid]
+        p = precios.get(iid)
+        mejor = float(p["low"]) if p else None
+        if nivel < profundidad:
+            for cant, rids in fabricable.get(iid, []):
+                total, ok = 0.0, True
+                for trozo in rids.split(","):
+                    if ":" not in trozo:
+                        continue
+                    rid, q = trozo.split(":", 1)
+                    try:
+                        rid, q = int(rid), int(q)
+                    except ValueError:
+                        ok = False
+                        break
+                    c = coste(rid, nivel + 1)
+                    if c is None:
+                        ok = False
+                        break
+                    total += c * max(q, 1)
+                if ok and total > 0:
+                    unitario = total / cant
+                    if mejor is None or unitario < mejor:
+                        mejor = unitario
+        memo[iid] = mejor
+        return mejor
+
+    return coste
+
+
 def margenes(con: sqlite3.Connection, precios: dict, ventas: dict, minimo: int = 8) -> list[dict]:
     salida = []
     cd_objeto = cooldowns_por_objeto(con)
+    coste_de = coste_elaborado(con, precios)
     for spell_id, nombre, prof, nivel, crea, cant, rids, cd_receta in con.execute(
             "SELECT spell_id, nombre, profesion, nivel, crea, cantidad, reactivos_ids, cd_ms"
             " FROM receta WHERE reactivos_ids != '' AND crea > 0"):
-        coste, completo, ids_reactivos = 0, True, []
+        coste, coste_mercado, completo, ids_reactivos = 0.0, 0.0, True, []
         for trozo in (rids or "").split(","):
             if ":" not in trozo:
                 continue
@@ -132,7 +180,9 @@ def margenes(con: sqlite3.Connection, precios: dict, ventas: dict, minimo: int =
             if not p:
                 completo = False
                 break
-            coste += p["low"] * max(q, 1)
+            coste_mercado += p["low"] * max(q, 1)
+            elaborado = coste_de(iid)
+            coste += (elaborado if elaborado is not None else p["low"]) * max(q, 1)
             ids_reactivos.append(iid)
         if not completo:
             continue
@@ -160,7 +210,9 @@ def margenes(con: sqlite3.Connection, precios: dict, ventas: dict, minimo: int =
         salida.append({
             "spell_id": spell_id, "receta": nombre, "profesion": prof, "skill": nivel,
             "item_id": crea, "producto": prod_row[0] if prod_row else str(crea),
-            "coste": coste, "ingreso": ingreso, "beneficio": beneficio,
+            "coste": round(coste), "coste_mercado": round(coste_mercado),
+            "ahorro": round(coste_mercado - coste),
+            "ingreso": ingreso, "beneficio": beneficio,
             "margen": round(beneficio / ingreso * 100, 1) if ingreso else 0,
             "unidades": prod["qty"], "subastas": prod["auctions"],
             "ventas_dia": vend,

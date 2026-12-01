@@ -104,9 +104,11 @@ La línea es el mínimo diario de los últimos 30 días; solo aparecen objetos c
 </table></div>
 
 <h2>Márgenes por receta</h2>
-<p class="nota">Las tres columnas de dinero son <b>por tanda de fabricación</b>, que puede dar varias
-unidades (Cured Rugged Hide da 2 con una sal). Beneficio = ingreso de la tanda menos coste de la tanda,
-con precios mínimos: el escenario más favorable. <b>Demanda/día</b> son las unidades que traga el mercado entero; <b>Máx./día</b> es lo
+<p class="nota">Todo el dinero es <b>por tanda de fabricación</b>, que puede dar varias unidades
+(Cured Rugged Hide da 2 con una sal). <b>Coste cadena</b> es fabricando tú lo que se puede fabricar
+(la sal refinada con el Salero, las barras con el mineral); <b>Si compras</b> es comprando cada reactivo
+en la casa; <b>Ahorro</b> es la diferencia. Beneficio usa el coste de cadena y precios mínimos: el
+escenario más favorable. <b>Demanda/día</b> son las unidades que traga el mercado entero; <b>Máx./día</b> es lo
 que puedes fabricar tú si la receta tiene espera (Mooncloth 95 h, sal refinada 71 h, Arcanite 47 h), y
 <b>oro/día</b> usa el menor de los dos. Sin esa columna, una receta con cooldown aparecía como si
 pudieras producir cientos al día.</p>
@@ -117,7 +119,8 @@ pudieras producir cientos al día.</p>
 </div>
 <div class="box"><table id="recetas">
   <thead><tr><th>Receta</th><th>Profesión</th><th class="num">Skill</th>
-  <th class="num">Coste/tanda</th><th class="num">Ingreso/tanda</th><th class="num">Beneficio/tanda</th>
+  <th class="num">Coste cadena</th><th class="num">Si compras</th><th class="num">Ahorro</th>
+  <th class="num">Ingreso/tanda</th><th class="num">Beneficio/tanda</th>
   <th class="num">Margen</th><th class="num">Demanda/día</th><th class="num">CD</th>
   <th class="num">Máx./día</th><th class="num">Oro/día</th></tr></thead>
   <tbody>__MARGENES_FILAS__</tbody>
@@ -269,6 +272,9 @@ def main() -> None:
             f'<td class="dim">{m["profesion"]}</td>'
             f'<td class="num dim">{m["skill"]}</td>'
             f'<td class="num">{oro(m["coste"])}</td>'
+            f'<td class="num dim">{oro(m.get("coste_mercado"))}</td>'
+            f'<td class="num {"up" if (m.get("ahorro") or 0) > 0 else "dim"}">'
+            f'{oro(m.get("ahorro")) if (m.get("ahorro") or 0) > 0 else "—"}</td>'
             f'<td class="num">{oro(m["ingreso"])}</td>'
             f'<td class="num {clase}">{oro(m["beneficio"])}</td>'
             f'<td class="num {clase}">{m["margen"]:.0f} %</td>'

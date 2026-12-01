@@ -75,6 +75,8 @@ CREATE TABLE IF NOT EXISTS creador (
     spell_id INTEGER NOT NULL,
     cd_ms    INTEGER,
     profesion TEXT,
+    cantidad INTEGER,
+    reactivos_ids TEXT,
     PRIMARY KEY (item_id, spell_id)
 );
 CREATE INDEX IF NOT EXISTS idx_receta_crea ON receta (crea);
@@ -208,10 +210,12 @@ def main() -> None:
     )
     # Quién crea cada objeto, con su cooldown: cubre recetas de profesión y también
     # hechizos de objeto (el Salero que refina sal tiene 71 h de espera).
-    creadores = [(s.get("creates"), s.get("id"), s.get("cooldown_ms") or 0, s.get("skill"))
+    creadores = [(s.get("creates"), s.get("id"), s.get("cooldown_ms") or 0, s.get("skill"),
+                  s.get("yield") or 1, s.get("reagent_ids") or "")
                  for s in spells if s.get("creates")]
-    con.executemany("INSERT OR REPLACE INTO creador (item_id, spell_id, cd_ms, profesion)"
-                    " VALUES (?,?,?,?)", creadores)
+    con.executemany("INSERT OR REPLACE INTO creador"
+                    " (item_id, spell_id, cd_ms, profesion, cantidad, reactivos_ids)"
+                    " VALUES (?,?,?,?,?,?)", creadores)
     con.commit()
 
     print(f"objetos: {len(items)}")
