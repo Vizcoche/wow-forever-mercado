@@ -54,8 +54,9 @@ jobs:
           print(f"- Casa: **{d['casa']}**")
           print(f"- Escaneo: {time.strftime('%d-%m-%Y %H:%M', time.localtime(d['escaneo']))}")
           print(f"- Objetos: {k['objetos']:,} · subastas: {k['subastas']:,}")
-          cesta = [i for i in d["cesta"]["items"] if not i.get("sin_subasta")]
-          print(f"- Cesta {d['cesta']['titulo']}: {len(cesta)} con subasta")
+          for c in d["cestas"]:
+              con_precio = [i for i in c["items"] if not i.get("sin_subasta") and not i.get("no_existe")]
+              print(f"- Cesta {c['titulo']}: {len(con_precio)}/{len(c['items'])} con subasta")
           print(f"- Movers ±15 %: {len(d['movers'])}")
           PY
 
