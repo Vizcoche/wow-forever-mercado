@@ -114,6 +114,22 @@ Skill relacionada con todo esto: **`wow-forever-market-data`** (fuentes, límite
 Objetivo: que **cualquier miembro de la guild** abra una página, escriba su nombre y apellido y vea su
 equipo contra la lista BiS de la spec que elija. Sin guardar histórico de nadie.
 
+**Modelo de uso (confirmado por el usuario)**
+
+1. Buscas por **nombre y apellido**, sin registro ni nada guardado.
+2. El **selector de spec de arriba** decide contra qué lista BiS se contrasta; no cambia el equipo
+   mostrado, porque la armería solo tiene una foto: la de la spec que llevabas puesta al desconectar.
+3. Para ver el equipo de tanque: te lo pones en el juego, **desconectas** y recargas la búsqueda.
+   El selector sigue en *Feral tanque* y los puestos se recalculan contra esa lista.
+
+Ventaja: cero almacenamiento, cero datos que envejecen, cero mantenimiento de fichas ajenas.
+Consecuencia a decir en la página: si buscas con el equipo de dps y eliges *tanque*, verás tus piezas
+marcadas como "fuera" — es correcto y además te dice qué te falta.
+
+Detalle técnico que no se puede olvidar: el Worker debe pedir siempre con **`&refresh=1`**, porque
+foreverspec cachea 10 minutos y devuelve el equipo viejo; y el perfil de Blizzard tarda un par de
+minutos en regenerarse tras desconectar. La caché del Worker se queda en 60 s.
+
 **Reparto de trabajo**
 
 - El usuario (3 minutos): crear cuenta en `dash.cloudflare.com` (correo y contraseña, sin tarjeta para
