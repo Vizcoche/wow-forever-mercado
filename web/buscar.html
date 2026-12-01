@@ -131,6 +131,10 @@ const MAPA={HEAD:"head",NECK:"neck",SHOULDER:"shoulder",CHEST:"chest",WAIST:"wai
   "TRINKET_2":"trinket 2",BACK:"back",MAIN_HAND:"weapon",OFF_HAND:"off hand",RANGED:"ranged"};
 // árboles de talentos (español, nombre en la armería) -> spec, para pre-seleccionar en druida
 const ARBOL={"equilibrio":"balance-druid","combate feral":"feral-dps-druid","recuperación":"restoration-druid"};
+// abalorios y anillos: dos huecos, mismas familias (da igual en cuál se lleve la pieza)
+const PARES={"trinket 1":"trinket 2","trinket 2":"trinket 1","finger 1":"finger 2","finger 2":"finger 1"};
+function familia(slot){return PARES[slot]?[slot,PARES[slot]]:[slot];}
+function idsEquipadosSlot(slot){return familia(slot).map(s=>{const e=pj&&pj.equipment&&pj.equipment.find(x=>MAPA[x.slot]===s);return e?e.id:null;}).filter(x=>x!==null);}
 
 let BIS=null, PRECIOS=null, pj=null, specActual=null;
 
@@ -216,9 +220,10 @@ function tarjeta(slot,eq){
     +badge+tip+"</button>";
 }
 function rangoBis(slot,iid){
-  const lista=itemsDe(specActual,slot);const idx=lista.findIndex(o=>o.id===iid);
-  if(idx>=0)return '<span class="badge">#'+(idx+1)+"</span>";
-  return '<span class="badge fuera">fuera</span>';
+  // un anillo/abalorio vale aunque se lleve en el otro hueco de la familia
+  let mejor=-1;
+  for(const sl of familia(slot)){const i=itemsDe(specActual,sl).findIndex(o=>o.id===iid);if(i>=0&&(mejor<0||i<mejor))mejor=i;}
+  return mejor>=0?'<span class="badge">#'+(mejor+1)+"</span>":'<span class="badge fuera">fuera</span>';
 }
 function pintar(){
   if(!pj||!specActual)return;
@@ -263,8 +268,7 @@ function abreDetalle(slot){
 }
 function detalleHTML(slot){
   const filas=itemsDe(specActual,slot).map((o,i)=>{
-    const eq=pj.equipment.find(e=>MAPA[e.slot]===slot);
-    const mio=eq&&eq.id===o.id?' class="mio"':"";
+    const mio=idsEquipadosSlot(slot).includes(o.id)?' class="mio"':"";
     const c=colorQ(o.rarez);
     const stats=statsTip(o).map(l=>'<div class="tline">'+esc(l)+"</div>").join("");
     let meta='<div class="tmeta">Nivel de objeto '+o.ilvl+"</div>";
