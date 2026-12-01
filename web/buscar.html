@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Ficha de personaje · WoW Forever</title>
+<style>
+:root{--bg:#08090b;--panel:#111418;--panel2:#171c22;--line:#252c36;--ink:#e7eaee;
+      --muted:#8b95a3;--dim:#5b6472;--accent:#d7a13b;
+      --mono:ui-monospace,"Cascadia Mono","Consolas",monospace;--rojo:#e05555}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px 26px 56px;max-width:1120px;margin:0 auto}
+header{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px}
+h1{font-size:19px;margin:0;font-weight:600}
+.meta{color:var(--muted);font-size:13px}.meta b{color:var(--ink);font-weight:500}
+.barra{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0 6px}
+input[type=text]{flex:1 1 260px;max-width:340px;background:var(--panel);border:1px solid var(--line);color:var(--ink);
+  font:inherit;font-size:15px;padding:9px 12px;border-radius:3px}
+button{font:inherit;cursor:pointer}
+.buscar{background:var(--accent);color:#101317;border:none;font-weight:600;padding:9px 18px;border-radius:3px}
+.speclabel{color:var(--muted);font-size:13px;margin-left:2px}
+select{background:var(--panel);border:1px solid var(--line);color:var(--ink);font:inherit;font-size:14px;padding:8px 10px;border-radius:3px}
+.aviso{background:#151a14;border:1px solid #2e3a2a;border-left:4px solid #7fa06a;color:#c9d4bf;
+  font-size:13px;padding:10px 13px;border-radius:3px;margin:14px 0}
+.aviso b{color:#dbe8d2}
+.err{background:#241616;border:1px solid #6a2b2b;border-left:4px solid var(--rojo);color:#e7b3b3;
+  font-size:13.5px;padding:12px 14px;border-radius:3px;margin:14px 0;display:none}
+.doll{display:grid;grid-template-columns:210px 1fr 210px;gap:22px;align-items:start;margin-top:14px}
+@media(max-width:820px){.doll{grid-template-columns:1fr;gap:12px}
+  .col{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  .center{order:-1}}
+.col{display:flex;flex-direction:column;gap:8px}
+.center{text-align:center;position:relative;padding-top:6px}
+.center img.render{max-width:100%;max-height:430px;filter:drop-shadow(0 14px 24px rgba(0,0,0,.65))}
+.who .nick{font-size:17px;font-weight:600;margin-top:6px}
+.who .sub{font-size:12px;color:var(--muted)}
+.slot{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);
+  border-radius:3px;padding:5px 7px;cursor:pointer;color:inherit;font:inherit;text-align:left;
+  min-width:0;position:relative}
+.slot:hover{border-color:var(--accent);background:var(--panel2)}
+.slot .ico{width:42px;height:42px;border-radius:2px;flex:none;background:#0c0f13;
+  border:2px solid #2a323c;overflow:hidden;position:relative}
+.slot .ico img{width:100%;height:100%;display:block}
+.slot .ico.vacio{border-style:dashed;border-color:#2e3742}
+.slot .txt{min-width:0}
+.slot .sname{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--dim)}
+.slot .iname{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;line-height:1.22}
+.badge{position:absolute;top:-5px;right:-5px;background:var(--accent);color:#101317;font-size:10px;
+  font-weight:700;border-radius:8px;padding:0 5px;font-family:var(--mono);line-height:15px}
+.badge.fuera{background:var(--rojo);color:#fff}
+.weapons{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+@media(max-width:820px){.weapons{grid-template-columns:1fr}}
+.tip{display:none;position:absolute;z-index:30;left:0;top:calc(100% + 6px);width:330px;
+  background:#0d1014;border:1px solid #3a434f;border-radius:3px;padding:10px 12px;
+  box-shadow:0 14px 34px rgba(0,0,0,.7);font-size:12.5px;line-height:1.5}
+.slot:hover .tip,.ctip:hover>.tip{display:block}
+.tip .tname{font-size:13.5px;font-weight:600;margin-bottom:4px}
+.tip .tline{color:#c3cbd6}
+.tip .tmeta{color:#9aa4b0;font-size:11.5px;margin-top:3px;border-top:1px solid #232b35;padding-top:5px}
+.detalle{display:none;margin-top:18px}
+.detalle.on{display:block}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 8px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em;
+  font-weight:500;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:6px 8px;border-bottom:1px solid #161a20;vertical-align:middle}
+tr.mio td{background:#141d18}
+.num{font-family:var(--mono);text-align:right;white-space:nowrap}
+.dim{color:var(--dim)}
+.ctip{position:relative;display:inline-block;cursor:help}
+.box{border:1px solid var(--line);background:var(--panel);border-radius:3px;padding:10px 12px}
+.donde .dim{display:block;font-size:11.5px;color:var(--dim);margin-bottom:1px}
+a.dlink{color:var(--accent);text-decoration:none;border-bottom:1px dotted var(--accent)}
+a.dlink:hover{color:#e6bd5c;text-decoration:underline}
+footer{margin-top:30px;border-top:1px solid var(--line);padding-top:12px;color:var(--dim);font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Ficha de personaje · WoW Forever</h1>
+  <div class="meta">Consulta el equipo de cualquier personaje y su puesto en la lista BiS de cada spec.
+    <b>Búsqueda por nombre y apellido</b>, sin registro y sin guardar nada.</div>
+</header>
+
+<div class="barra">
+  <form id="formBuscar" autocomplete="off">
+    <input type="text" id="nombre" placeholder="Nombre y apellido (p. ej. vizcoché ojosdeweber)" required>
+    <button class="buscar" type="submit">Buscar</button>
+  </form>
+  <span class="speclabel">Spec BiS:</span>
+  <select id="specSel" disabled><option>cargando listas…</option></select>
+</div>
+
+<div class="aviso" id="aviso">
+  La armería solo guarda una foto: la del equipo de la <b>spec que llevabas puesta al desconectar</b>.
+  El selector de arriba decide contra qué lista BiS se contrasta, <b>no cambia el equipo mostrado</b>.
+  Para ver el de tanque, póntelo en el juego, desconecta y vuelve a buscar. Si buscas con el equipo de
+  dps y eliges «tanque», las piezas que no valgan saldrán en <span style="color:var(--rojo)">rojo «fuera»</span> —
+  es correcto y además te dice qué te falta. <b>Nada se guarda.</b>
+</div>
+
+<div class="err" id="err"></div>
+
+<div id="estado"></div>
+
+<div class="dolls" style="display:none"><div id="doll"></div></div>
+
+<footer>
+  Equipo, nombres y tooltips: cliente y Blizzard (armería de Forever, vía foreverspec.com). Listas BiS:
+  wowtbc.gg. Iconos y avisos: Everlook. Precios: mínimo listado en la casa EU-B111-Alliance. Uso personal y de guild.
+</footer>
+
+<script>
+const WORKER = "https://wowforever-armory.wowmercado.workers.dev/pj";
+const ICON = "https://everlookdb.com/i/";
+const COLOR = {poor:"#9d9d9d",common:"#ffffff",uncommon:"#1eff00",rare:"#0070dd",epic:"#a335ee",legendary:"#ff8000",artifact:"#e6cc80"};
+// orden del muñeco (canonical) y a qué token de la armería corresponde cada uno
+const IZQ=["head","neck","shoulder","back","chest","wrist","hands"];
+const DER=["waist","legs","feet","finger 1","finger 2","trinket 1","trinket 2"];
+const ARM=["weapon","off hand","ranged"];
+const TODOS=IZQ.concat(DER,ARM);
+const SLOT_ES={"head":"Cabeza","neck":"Cuello","shoulder":"Hombros","back":"Espalda","chest":"Pecho",
+  "wrist":"Muñeca","hands":"Manos","waist":"Cintura","legs":"Piernas","feet":"Pies","finger 1":"Anillo 1",
+  "finger 2":"Anillo 2","trinket 1":"Abalorio 1","trinket 2":"Abalorio 2","weapon":"Arma principal",
+  "off hand":"Mano izquierda","ranged":"A distancia"};
+// token de la armería -> slot canónico
+const MAPA={HEAD:"head",NECK:"neck",SHOULDER:"shoulder",CHEST:"chest",WAIST:"waist",LEGS:"legs",FEET:"feet",
+  WRIST:"wrist",HANDS:"hands","FINGER_1":"finger 1","FINGER_2":"finger 2","TRINKET_1":"trinket 1",
+  "TRINKET_2":"trinket 2",BACK:"back",MAIN_HAND:"weapon",OFF_HAND:"off hand",RANGED:"ranged"};
+// árboles de talentos (español, nombre en la armería) -> spec, para pre-seleccionar en druida
+const ARBOL={"equilibrio":"balance-druid","combate feral":"feral-dps-druid","recuperación":"restoration-druid"};
+
+let BIS=null, PRECIOS=null, pj=null, specActual=null;
+
+const $=s=>document.querySelector(s);
+function esc(s){return (s==null?"":String(s)).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+function labelSpec(slug){const p=slug.split("-");const cls=p.pop();return cap(p.join(" "))+" · "+cap(cls);}
+function oro(c){if(!c&&c!==0)return "—";c=Number(c);if(c>=10000)return Math.round(c/10000).toLocaleString("es")+" g";
+  if(c>=100)return (c/100).toFixed(0)+" p";return c+" c";}
+function colorQ(q){return COLOR[String(q||"common").toLowerCase()]||"#fff";}
+function sobre(spec,iid){return (BIS?.specs?.find(s=>s.slug===spec)?.items||{});}
+function itemsDe(spec,slot){return (sobre(spec)||{})[slot]||[];}
+
+// ---- requisición de la armería ----
+async function buscar(){
+  const err=$("#err");err.style.display="none";
+  const raw=$("#nombre").value.trim();if(!raw)return;
+  // "Nombre Apellido" -> slug minúsculas-tilde con guión
+  const slug=raw.replace(/\s+/g,"-").normalize("NFD").replace(/[\u0300-\u036f]/g,""); // quita tildes para el slug
+  // la armería SÍ necesita la tilde; reconstruimos el slug con tilde de las mayúsculas del nombre
+  const conTilde=raw.split(/\s+/).map(w=>w.toLowerCase()).join("-");
+  pj=null;$("#estado").innerHTML="<p class='meta'>Buscando a <b>"+esc(raw)+"</b>…</p>";
+  const sel=$("#specSel");
+  try{
+    const r=await fetch(WORKER+"?nombre="+encodeURIComponent(conTilde)+"&locale=es");
+    if(!r.ok){throw new Error("El proxy de la armería respondió "+r.status+".");}
+    const d=await r.json();
+    if(d.error||!d.equipment){throw new Error(d.error||"No se encontró a «"+raw+"». Revisa el nombre y las tildes.");}
+    pj=d;
+    $("#estado").innerHTML="";
+    preselecciona(d);
+    sel.disabled=false;
+    pintar();
+  }catch(e){
+    $("#estado").innerHTML="";
+    err.textContent="No se ha podido leer la armería. "+(e&&e.message?e.message:"")+" Comprueba que el nombre es correcto (la tilde importa) o inténtalo en unos segundos.";
+    err.style.display="block";
+  }
+}
+function preselecciona(d){
+  const cls=String((d.char&&d.char.cls&&d.char.cls.name)||"").toLowerCase();
+  const trys=(d.talents||[]).slice().sort((a,b)=>(b.points||0)-(a.points||0));
+  let slug=null;
+  for(const t of trys){const key=String(t.tree||"").toLowerCase();if(ARBOL[key]){slug=ARBOL[key];break;}}
+  if(!slug){const prim=BIS.specs.find(s=>s.clase===cls);if(prim)slug=prim.slug;}
+  if(slug)specActual=slug;
+}
+
+// ---- pintado ----
+function iconoNum(n){return n?ICON+n+".jpg":null;}
+function tarjeta(slot,eq){
+  const nombre=eq?eq.name:"vacío";const q=eq?String(eq.q||"common"):"common";const c=colorQ(q);
+  const ico=eq?iconoNum(eq.icon):null;
+  const badge=eq?rangoBis(slot,eq.id):"";
+  let tip="";
+  if(eq&&eq.lines&&eq.lines.length){
+    const cuerpo=eq.lines.slice(1).map(l=>'<div class="tline">'+esc(l[0])+"</div>").join("");
+    tip='<span class="tip"><span class="tname" style="color:'+c+'">'+esc(nombre)+"</span>"+cuerpo+"</span>";
+  }
+  const img=ico?'<img src="'+ico+'" alt="" onerror="this.style.visibility=\'hidden\'">':"";
+  const iclase=ico?"ico":"ico vacio";
+  return '<button class="slot" data-slot="'+slot+'"><span class="'+iclase+'" style="border-color:'+c+'">'+img+"</span>"+
+    '<span class="txt"><span class="sname">'+SLOT_ES[slot]+'</span><span class="iname" style="color:'+(eq?c:"#5b6472")+'">'+esc(nombre)+"</span></span>"
+    +badge+tip+"</button>";
+}
+function rangoBis(slot,iid){
+  const lista=itemsDe(specActual,slot);const idx=lista.findIndex(o=>o.id===iid);
+  if(idx>=0)return '<span class="badge">#'+(idx+1)+"</span>";
+  return '<span class="badge fuera">fuera</span>';
+}
+function pintar(){
+  if(!pj||!specActual)return;
+  const eq={};pj.equipment.forEach(e=>{const s=MAPA[e.slot];if(s)eq[s]=e;});
+  const render=(pj.media&&pj.media.main)?'<img class="render" src="'+pj.media.main+'" alt="">':'';
+  const nombre=((pj.char&&pj.char.name)||"")+" "+((pj.char&&pj.char.surname)||"");
+  const ch=pj.char||{};
+  const clase=ch.cls&&ch.cls.name;const raza=ch.race&&ch.race.name;const fac=ch.factionName||"";
+  const bloque=slots=>slots.map(s=>tarjeta(s,eq[s])).join("");
+  const specLabel=labelSpec(specActual);
+  $("#doll").innerHTML=
+    '<div class="doll"><div class="col">'+bloque(IZQ)+"</div>"+
+    '<div class="center">'+render+'<div class="who"><div class="nick">'+esc(nombre)+'</div>'+
+    '<div class="sub">nivel '+esc(ch.level||"")+' · '+esc(raza||"")+' · '+esc(clase||"")+' · '+esc(fac||"")+
+    " · <b>"+esc(ch.ruleset||"")+"</b></div></div></div>"+
+    '<div class="col">'+bloque(DER)+"</div></div>"+
+    '<div class="weapons">'+bloque(ARM)+"</div>";
+  $(".dolls").style.display="block";
+  $("#detalleVacio").style.display="none";
+  // cierra y elimina detalles viejos
+  document.querySelectorAll(".detalle").forEach(d=>d.remove());
+  // preselect first con algo equipado
+  const primero=TODOS.find(s=>eq[s]);
+  if(primero)abreDetalle(primero);
+}
+function statsTip(o){
+  const cols=[["special_stats",{armor:"Armadura"}],["primary_stats",{strength:"Fuerza",agility:"Agilidad",stamina:"Aguante",
+    intellect:"Intelecto",spirit:"Espíritu",shadow_resistance:"Resistencia a las Sombras",fire_resistance:"Resistencia al Fuego",
+    nature_resistance:"Resistencia a la Naturaleza",frost_resistance:"Resistencia a la Escarcha",arcane_resistance:"Resistencia a lo Arcano",
+    holy_resistance:"Resistencia a lo Sagrado"}],
+    ["secondary_stats",{crit:"Golpe crítico",hit:"Golpe",spell_power:"Poder con hechizos",haste:"Celeridad",attack_power:"Poder de ataque"}]];
+  let out=[];
+  for(const [grp,map] of cols){const s=o.stats&&o.stats[grp];if(!s)continue;
+    for(const k in s){if(map[k])out.push("+"+s[k]+" "+map[k]);}}
+  return out;
+}
+function abreDetalle(slot){
+  document.querySelectorAll(".detalle").forEach(d=>d.classList.remove("on"));
+  let det=document.getElementById("det-"+slot.replace(/ /g,"_"));
+  if(!det){det=document.createElement("div");det.id="det-"+slot.replace(/ /g,"_");det.className="detalle box on";
+    det.innerHTML=detalleHTML(slot);document.querySelector(".dolls").appendChild(det);}
+  det.classList.add("on");det.scrollIntoView({block:"nearest",behavior:"smooth"});
+}
+function detalleHTML(slot){
+  const filas=itemsDe(specActual,slot).map((o,i)=>{
+    const eq=pj.equipment.find(e=>MAPA[e.slot]===slot);
+    const mio=eq&&eq.id===o.id?' class="mio"':"";
+    const c=colorQ(o.rarez);
+    const stats=statsTip(o).map(l=>'<div class="tline">'+esc(l)+"</div>").join("");
+    let meta='<div class="tmeta">Nivel de objeto '+o.ilvl+"</div>";
+    if(o.conjunto&&o.conjunto!="None")meta+='<div class="tmeta">Conjunto: '+esc(o.conjunto)+"</div>";
+    const tip=o.stats?'<span class="tip"><span class="tname" style="color:'+c+'">'+esc(o.nombre)+"</span>"+stats+meta+"</span>":"";
+    const donde=o.fuente_href
+      ?'<span class="dim">'+esc(o.fuente)+'</span><a class="dlink" target="_blank" rel="noopener" href="'+esc(o.fuente_href)+'">'+esc(o.fuente_id||o.fuente)+"</a>"
+      :'<span class="dim">'+esc(o.fuente)+"</span>";
+    return '<tr'+mio+'><td class="num dim">'+(i+1)+'</td><td><span class="ctip" style="color:'+c+'">'+esc(o.nombre)+tip+"</span></td>"
+      +'<td class="donde">'+donde+'</td><td class="num dim">'+oro(o.precio)+"</td></tr>";
+  }).join("");
+  return '<h2>'+SLOT_ES[slot]+" · "+labelSpec(specActual)+'</h2><table><thead><tr><th class="num">#</th><th>Objeto</th>'
+    +'<th>Dónde</th><th class="num">Precio</th></tr></thead><tbody>'+filas+"</tbody></table>";
+}
+
+// ---- eventos ----
+$("#formBuscar").addEventListener("submit",e=>{e.preventDefault();buscar();});
+$("#specSel").addEventListener("change",e=>{specActual=e.target.value;pintar();});
+document.querySelector("#doll").addEventListener("click",e=>{
+  const b=e.target.closest(".slot");if(b){e.stopPropagation();abreDetalle(b.dataset.slot);}
+});
+
+// ---- carga inicial ----
+(async function init(){
+  const sel=$("#specSel");
+  try{
+    const [b,p]=await Promise.all([fetch("./bis.json"),fetch("./precios.json")]);
+    BIS=await b.json();PRECIOS=await p.json();
+  }catch(e){$("#aviso").insertAdjacentHTML("afterbegin","<b>No se pudieron cargar las listas BiS localmente.</b> ");}
+  sel.innerHTML='<option value="">— elige una spec —</option>'+BIS.specs.map(s=>'<option value="'+s.slug+'">'+labelSpec(s.slug)+"</option>").join("");
+  // preselección inicial por defecto (druida feral dps, la más probable)
+  specActual=BIS.specs.some(s=>s.slug==="feral-dps-druid")?"feral-dps-druid":
+             (BIS.specs[0]&&BIS.specs[0].slug);
+  sel.value=specActual;
+  sel.disabled=false;
+})();
+</script>
+</body>
+</html>

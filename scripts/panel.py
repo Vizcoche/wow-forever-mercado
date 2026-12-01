@@ -89,6 +89,7 @@ PLANTILLA = """<!doctype html>
   <h1>Mercado · WoW Forever</h1>
   <div class="stamp">casa <b>__CASA__</b> · escaneo <b>__ESCANEO__</b> · generado <b>__GENERADO__</b></div>
   <a class="ficha" href="ficha.html">Mi personaje →</a>
+  <a class="ficha" href="web/buscar.html">Personaje de la guild →</a>
 </header>
 
 <div class="kpis">

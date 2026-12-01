@@ -90,13 +90,17 @@ jobs:
           path: panel/panel.html
           retention-days: 90
 
+      - name: Datos de la web de la guild (BiS + precios)
+        run: python scripts/exportar_web.py
+
       - name: Ficha del personaje
         run: python scripts/ficha_visual.py --salida sitio/ficha.html
 
       - name: Preparar el sitio
         run: |
-          mkdir -p sitio
+          mkdir -p sitio/web
           cp panel/panel.html sitio/index.html
+          cp -r web/. sitio/web/
 
       - uses: actions/upload-pages-artifact@v3
         with:

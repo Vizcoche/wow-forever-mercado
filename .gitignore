@@ -13,6 +13,11 @@ panel/
 config/renderes/*.png
 alertas.md
 
+# Datos derivados de la web de la guild (los regenera exportar_web.py en CI)
+web/bis.json
+web/precios.json
+worker/.wrangler/
+
 __pycache__/
 *.pyc
 .venv/

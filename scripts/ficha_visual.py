@@ -273,6 +273,8 @@ body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px 2
 header{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px}
 h1{font-size:19px;margin:0;font-weight:600;letter-spacing:.01em}
 .meta{color:var(--muted);font-size:13px}.meta b{color:var(--ink);font-weight:500}
+header .guildlink{margin-left:auto;color:var(--accent);font-size:13px;text-decoration:none;border-bottom:1px dotted var(--accent)}
+header .guildlink:hover{text-decoration:underline}
 .tabs{display:flex;gap:8px;margin:16px 0 18px;flex-wrap:wrap}
 .tab{background:var(--panel);border:1px solid var(--line);color:var(--muted);font:inherit;font-size:14px;
      padding:8px 16px;border-radius:3px;cursor:pointer}
@@ -490,6 +492,7 @@ def main() -> None:
   <div class="meta">nivel <b>{d['specs'][0]['nivel']}</b> · {html.escape(str(d['specs'][0]['clase']))}
     · {html.escape(str(d['specs'][0]['reglas']))} · hermandad
     <b>{html.escape(str(d['specs'][0]['hermandad'] or '—'))}</b></div>
+  <a class="guildlink" href="web/buscar.html">Personaje de la guild →</a>
 </header>
 <div class="tabs" role="tablist">{''.join(tabs)}</div>
 {''.join(bloques)}
