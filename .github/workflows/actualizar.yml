@@ -84,6 +84,9 @@ jobs:
           path: panel/panel.html
           retention-days: 90
 
+      - name: Ficha del personaje
+        run: python scripts/ficha_visual.py --salida sitio/ficha.html
+
       - name: Preparar el sitio
         run: |
           mkdir -p sitio

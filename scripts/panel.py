@@ -33,7 +33,10 @@ ESTILO = """
            border-bottom:1px solid var(--line); padding-bottom:14px; }
   h1 { font-size:19px; font-weight:600; margin:0; letter-spacing:.01em; }
   .stamp { color:var(--muted); font-size:13px; font-variant-numeric:tabular-nums; }
-  .stamp b { color:var(--ink); font-weight:500; }
+  .stamp b { color: var(--ink); font-weight: 500; }
+  .ficha { margin-left: auto; color: var(--accent); text-decoration: none; font-size: 13px;
+           border: 1px solid var(--line); padding: 4px 10px; border-radius: 3px; }
+  .ficha:hover { border-color: var(--accent); }
   h2 { font-size:13px; text-transform:uppercase; letter-spacing:.08em;
        color:var(--muted); font-weight:600; margin:34px 0 6px; }
   .nota { color:var(--dim); font-size:13px; margin:0 0 10px; max-width:78ch; }
@@ -85,6 +88,7 @@ PLANTILLA = """<!doctype html>
 <header>
   <h1>Mercado · WoW Forever</h1>
   <div class="stamp">casa <b>__CASA__</b> · escaneo <b>__ESCANEO__</b> · generado <b>__GENERADO__</b></div>
+  <a class="ficha" href="ficha.html">Mi personaje →</a>
 </header>
 
 <div class="kpis">

@@ -121,6 +121,42 @@ def solape(con: sqlite3.Connection, datos: dict) -> list[tuple[str, int]]:
     return sorted(salida, key=lambda x: -x[1])
 
 
+def exportar(con, pj: str, media: dict | None = None, spec_activa: str | None = None) -> None:
+    """Deja las capturas en config/personajes.json para que la web y la ficha
+    visual funcionen sin la base de datos (la de GitHub Actions es efímera)."""
+    con.row_factory = sqlite3.Row
+    metas = con.execute("SELECT * FROM pj_meta WHERE pj=? ORDER BY spec", (pj,)).fetchall()
+    salida = {"pj": pj, "actualizado": int(time.time()), "specs": []}
+    for m in metas:
+        equipos = con.execute("SELECT * FROM pj_equipo WHERE pj=? AND spec=?",
+                              (pj, m["spec"])).fetchall()
+        salida["specs"].append({
+            "spec": m["spec"], "ts": m["ts"], "nivel": m["nivel"], "clase": m["clase"],
+            "reglas": m["reglas"], "hermandad": m["hermandad"],
+            "media": media or {},
+            "equipo": [{"slot": e["slot"], "item_id": e["item_id"], "nombre": e["nombre"],
+                        "calidad": e["calidad"]} for e in equipos],
+        })
+    # Render del personaje tal como está ahora: se guarda por spec, porque
+    # Blizzard regenera la imagen al desconectar y solo hay una "actual".
+    main = (media or {}).get("main")
+    if main:
+        carpeta = RAIZ / "config" / "renderes"
+        carpeta.mkdir(parents=True, exist_ok=True)
+        for s in salida["specs"]:
+            if s["spec"] == spec_activa:
+                try:
+                    req = urllib.request.Request(main, headers={"User-Agent": UA})
+                    with urllib.request.urlopen(req, timeout=60) as r:
+                        (carpeta / f"{s['spec']}.png").write_bytes(r.read())
+                except Exception as e:
+                    print(f"aviso: no se pudo guardar el render ({e})")
+    ruta = RAIZ / "config" / "personajes.json"
+    ruta.parent.mkdir(parents=True, exist_ok=True)
+    ruta.write_text(json.dumps(salida, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"exportado {ruta.relative_to(RAIZ)} ({len(salida['specs'])} specs)")
+
+
 def capturar(args) -> None:
     datos = armeria(args.nombre, args.region, args.sin_cache, getattr(args, "refrescar", False))
     con = sqlite3.connect(DB)
@@ -143,6 +179,7 @@ def capturar(args) -> None:
                         (pj, spec, slot, e["id"], e["name"], e.get("q")))
     con.commit()
 
+    exportar(con, pj, datos.get("media"), spec)
     print(f"captura guardada: {ch['name']} nv{ch['level']} → {etiqueta(spec)} ({spec})")
     if candidatos:
         print("  solape con las listas: " + ", ".join(f"{etiqueta(s)} {n}" for s, n in candidatos))
@@ -289,10 +326,22 @@ def main() -> None:
     ap.add_argument("--captura", action="store_true", help="guarda la foto de la spec activa")
     ap.add_argument("--spec", default=None, help="slug de la spec que llevas puesta")
     ap.add_argument("--sin-cache", action="store_true")
+    ap.add_argument("--exportar", action="store_true", help="solo escribe config/personajes.json")
     ap.add_argument("--refrescar", action="store_true",
                     help="pide a la armería que ignore su caché de 10 minutos")
     args = ap.parse_args()
-    capturar(args) if args.captura else render(args)
+    if args.exportar:
+        con = sqlite3.connect(DB)
+        media = {}
+        try:
+            media = armeria(args.nombre, args.region, True).get("media") or {}
+        except Exception as e:
+            print(f"aviso: sin render del personaje ({e})")
+        exportar(con, "-".join(p.lower() for p in args.nombre.split()), media)
+    elif args.captura:
+        capturar(args)
+    else:
+        render(args)
 
 
 if __name__ == "__main__":

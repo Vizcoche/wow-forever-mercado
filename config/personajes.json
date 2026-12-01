@@ -1,0 +1,228 @@
+{
+ "pj": "vizcoché-ojosdeweber",
+ "actualizado": 1796129274,
+ "specs": [
+  {
+   "spec": "feral-dps-druid",
+   "ts": 1796079735,
+   "nivel": 60,
+   "clase": "Druida",
+   "reglas": "Normal",
+   "hermandad": "Wind Fury",
+   "media": {
+    "avatar": "https://render.worldofwarcraft.com/forever-eu/character/132/6600324-avatar.jpg",
+    "main": "https://render.worldofwarcraft.com/forever-eu/character/132/6600324-main-raw.png",
+    "inset": null
+   },
+   "equipo": [
+    {
+     "slot": "back",
+     "item_id": 10267,
+     "nombre": "Manteo de obra maestra de la bestia",
+     "calidad": "UNCOMMON"
+    },
+    {
+     "slot": "chest",
+     "item_id": 15064,
+     "nombre": "Arnés de oso de guerra",
+     "calidad": "RARE"
+    },
+    {
+     "slot": "feet",
+     "item_id": 10257,
+     "nombre": "Botas de filibustero de la bestia",
+     "calidad": "UNCOMMON"
+    },
+    {
+     "slot": "finger 1",
+     "item_id": 11991,
+     "nombre": "Anillo de mercurio de la bestia",
+     "calidad": "UNCOMMON"
+    },
+    {
+     "slot": "finger 2",
+     "item_id": 11991,
+     "nombre": "Anillo de mercurio de la bestia",
+     "calidad": "UNCOMMON"
+    },
+    {
+     "slot": "hands",
+     "item_id": 15063,
+     "nombre": "Guanteletes de demosaurio",
+     "calidad": "RARE"
+    },
+    {
+     "slot": "head",
+     "item_id": 10261,
+     "nombre": "Pañuelo de filibustero del bandido",
+     "calidad": "UNCOMMON"
+    },
+    {
+     "slot": "legs",
+     "item_id": 15065,
+     "nombre": "Prendas de lana de oso de guerra",
+     "calidad": "RARE"
+    },
+    {
+     "slot": "neck",
+     "item_id": 12034,
+     "nombre": "Collar de mármol del oso",
+     "calidad": "UNCOMMON"
+    },
+    {
+     "slot": "ranged",
+     "item_id": 263411,
+     "nombre": "Ídolo de las mareas cambiantes",
+     "calidad": "UNCOMMON"
+    },
+    {
+     "slot": "shoulder",
+     "item_id": 13116,
+     "nombre": "Bufas de lo oculto",
+     "calidad": "RARE"
+    },
+    {
+     "slot": "trinket 1",
+     "item_id": 10455,
+     "nombre": "Esencia encadenada de Eranikus",
+     "calidad": "UNCOMMON"
+    },
+    {
+     "slot": "trinket 2",
+     "item_id": 1490,
+     "nombre": "Talismán guardián",
+     "calidad": "UNCOMMON"
+    },
+    {
+     "slot": "waist",
+     "item_id": 16713,
+     "nombre": "Cinturón Oficioscuro",
+     "calidad": "RARE"
+    },
+    {
+     "slot": "weapon",
+     "item_id": 22208,
+     "nombre": "Martillo de piedra de lava",
+     "calidad": "RARE"
+    },
+    {
+     "slot": "wrist",
+     "item_id": 16710,
+     "nombre": "Brazales Oficioscuro",
+     "calidad": "RARE"
+    }
+   ]
+  },
+  {
+   "spec": "feral-tank-druid",
+   "ts": 1796079944,
+   "nivel": 60,
+   "clase": "Druida",
+   "reglas": "Normal",
+   "hermandad": "Wind Fury",
+   "media": {
+    "avatar": "https://render.worldofwarcraft.com/forever-eu/character/132/6600324-avatar.jpg",
+    "main": "https://render.worldofwarcraft.com/forever-eu/character/132/6600324-main-raw.png",
+    "inset": null
+   },
+   "equipo": [
+    {
+     "slot": "back",
+     "item_id": 11812,
+     "nombre": "Manteo de la Salamandra de Fuego",
+     "calidad": "RARE"
+    },
+    {
+     "slot": "chest",
+     "item_id": 15064,
+     "nombre": "Arnés de oso de guerra",
+     "calidad": "RARE"
+    },
+    {
+     "slot": "feet",
+     "item_id": 18043,
+     "nombre": "Botas de minero de carbón",
+     "calidad": "RARE"
+    },
+    {
+     "slot": "finger 1",
+     "item_id": 10795,
+     "nombre": "Sortija de garra de draco del jabalí",
+     "calidad": "RARE"
+    },
+    {
+     "slot": "finger 2",
+     "item_id": 11991,
+     "nombre": "Anillo de mercurio de la bestia",
+     "calidad": "UNCOMMON"
+    },
+    {
+     "slot": "hands",
+     "item_id": 15063,
+     "nombre": "Guanteletes de demosaurio",
+     "calidad": "RARE"
+    },
+    {
+     "slot": "head",
+     "item_id": 10261,
+     "nombre": "Pañuelo de filibustero del bandido",
+     "calidad": "UNCOMMON"
+    },
+    {
+     "slot": "legs",
+     "item_id": 15065,
+     "nombre": "Prendas de lana de oso de guerra",
+     "calidad": "RARE"
+    },
+    {
+     "slot": "neck",
+     "item_id": 12034,
+     "nombre": "Collar de mármol del oso",
+     "calidad": "UNCOMMON"
+    },
+    {
+     "slot": "ranged",
+     "item_id": 263411,
+     "nombre": "Ídolo de las mareas cambiantes",
+     "calidad": "UNCOMMON"
+    },
+    {
+     "slot": "shoulder",
+     "item_id": 13116,
+     "nombre": "Bufas de lo oculto",
+     "calidad": "RARE"
+    },
+    {
+     "slot": "trinket 1",
+     "item_id": 10455,
+     "nombre": "Esencia encadenada de Eranikus",
+     "calidad": "UNCOMMON"
+    },
+    {
+     "slot": "trinket 2",
+     "item_id": 1490,
+     "nombre": "Talismán guardián",
+     "calidad": "UNCOMMON"
+    },
+    {
+     "slot": "waist",
+     "item_id": 16713,
+     "nombre": "Cinturón Oficioscuro",
+     "calidad": "RARE"
+    },
+    {
+     "slot": "weapon",
+     "item_id": 22208,
+     "nombre": "Martillo de piedra de lava",
+     "calidad": "RARE"
+    },
+    {
+     "slot": "wrist",
+     "item_id": 16710,
+     "nombre": "Brazales Oficioscuro",
+     "calidad": "RARE"
+    }
+   ]
+  }
+ ]
+}
