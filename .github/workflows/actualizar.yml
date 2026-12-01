@@ -27,6 +27,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Pillow (para reducir los renders del personaje)
+        run: pip install --quiet pillow
+
       - name: Precios de la casa (Everlook)
         run: python scripts/colector.py --casa EU-B111-Alliance
 
