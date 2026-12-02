@@ -68,6 +68,19 @@ Corre todo, publica panel y ficha en Pages, sube artefacto y abre issue de alert
 - **Cooldowns**: Mooncloth 95 h, Arcanite/Legionite 47 h, esencias 23 h, **Salero (ítem de ingeniería,
   skill 250, 3 g) 71 h** para refinar sal. El CD se hereda hacia arriba: Cured Rugged Hide no tiene CD
   propio pero usa sal refinada. Herrería no tiene CDs propios; hereda el de Arcanite.
+- **Cantidades por tanda** (no confundir con el coste por unidad): 1 Sal de roca profunda → 1 Sal de
+  roca refinada (3,2 s → 38,5 g en la AH); 1 Sal refinada + 1 Pellejo curtido → **2 Piel tupida
+  curtida** (`receta.cantidad = 2`), así que el ciclo de 71 h da 2 curtidas, no 1. Leer siempre
+  `receta.cantidad` / `creador.cantidad` antes de calcular margen.
+- **Autoridad Comercial de Azeroth (ACA)**: facción solo Alianza, campamento en Three Corners
+  (Redridge). Las **cajas** (`Waylaid Crate: <tramo> <tipo>`, ids 248682-248713) se rellenan con un
+  lote de materias primas — de peletería solo cueros y pellejos curtidos — y se entregan a Marcy Baker
+  por **Favores de Mercader** (≈10/20/30/40 por aprendiz/journeyman/expert/artesano); **solo la
+  primera caja da reputación** (2.000). La reputación sale de las **libranzas** (`Craftsman's Writ`,
+  ids 264xxx, comerciables): 75 rep journeyman, 125 expert, 200 artesano + 30 s / 50-85 s / 1,44 g.
+  Los objetos `Waylaid Supplies: <objeto fabricado>` (ids 21xxxx, p. ej. «Rugged Armor Kits») son
+  **restos de Season of Discovery que Forever no usa** (ForeverDB los marca *Speculation*): no sirven
+  para nada y no hay que contarlos como demanda.
 - **Reglas de márgenes**: excluir `categoria='Projectile'` (munición por montones), beneficio mínimo
   1 plata, una fila por producto, y ordenar por **oro/día = beneficio × min(demanda, producción)**.
   El coste se calcula "fabricando tú lo fabricable" (coste de cadena) y se compara con comprarlo.
