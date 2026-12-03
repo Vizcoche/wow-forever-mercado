@@ -7,7 +7,7 @@ on:
     # hay uno reciente; cada 2 h la página nunca envejece más de ~2 h.
     # El histórico largo sigue viviendo en Everlook (30 días en el compact), así
     # que ejecutar más a menudo no pierde ni acumula datos: solo refresca.
-    - cron: "35 */2 * * *"
+    - cron: "17 */2 * * *"
   push:
     # Cualquier commit a master republica al momento (antes había que esperar al cron).
     branches: [master]
